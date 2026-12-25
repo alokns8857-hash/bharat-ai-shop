@@ -1,0 +1,2027 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta name="google-site-verification" content="VXz-oXlB9gMUJqgMSDh0sM_Tyt2RUMsgPUadfojgbNo" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b72">
+<meta name="description" content="BHARAT AI Shop Manager — दुकान के ऑर्डर, ग्राहक, स्टॉक, भुगतान और बकाया प्रबंधित करें।">
+<title>BHARAT AI — Shop Manager</title>
+<style>
+:root{--navy:#123b72;--blue:#1769aa;--bg:#f3f6fb;--ink:#17243a;--muted:#68758a;--line:#e3e9f2;--green:#16834a;--red:#c0392b;--amber:#a65b00}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#102f5d,#1769aa);color:#fff;padding:18px 16px 22px}
+.brand{font-weight:800;font-size:22px;letter-spacing:.4px}
+.sub{font-size:12px;opacity:.9;margin-top:3px}
+.wrap{max-width:1000px;margin:auto;padding:14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 13px;border-radius:12px;font-weight:650}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #18345a08}
+.metric{font-size:23px;font-weight:800;margin-top:5px}
+.muted{color:var(--muted);font-size:12px}
+h2{font-size:18px;margin:8px 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+form{display:grid;gap:10px;background:#fff;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5deeb;border-radius:10px;font:inherit;background:#fff;color:var(--ink);min-width:0}
+button{cursor:pointer}
+button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:700}
+button.small{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;color:var(--navy);font-weight:600}
+button.danger{color:var(--red)}
+button.success{color:var(--green)}
+.list{display:grid;gap:8px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.item strong{display:block}
+.pill{font-size:11px;border-radius:20px;background:#eaf3ff;color:#165b99;padding:4px 9px;white-space:nowrap;font-weight:600}
+.pill.warn{background:#fff2d8;color:var(--amber)}
+.pill.good{background:#e6f6ed;color:var(--green)}
+.pill.err{background:#fdecea;color:var(--red)}
+.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:14px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.actions a{color:var(--blue);font-weight:650}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.note{background:#fff8e8;border:1px solid #f2d9a6;border-radius:12px;padding:11px;font-size:12px;color:#77500c;margin-bottom:12px}
+.msg-box{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:12px;background:#f4f7fc;border:1px solid var(--line);color:var(--ink);line-height:1.45}
+.msg-box.ok{background:#e9f8ef;border-color:#b7e4c7;color:#14532d}
+.msg-box.err{background:#fdecea;border-color:#f5c2c0;color:#8a1c14}
+.hidden{display:none !important}
+details.sqlbox{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fafcff}
+details.sqlbox summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--navy)}
+pre.sqlcode{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;overflow:auto;font-size:11px;max-height:220px;margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.filters{grid-template-columns:2fr 1fr 1fr}}
+@media(max-width:420px){.filters{grid-template-columns:1fr}.metric{font-size:20px}}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fc5ff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:520px){header{padding:15px 10px}.wrap{padding:10px}.card,form{padding:12px}.tabs button{padding:9px 11px}}
+
+.sub-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;font-weight:600;border:1px solid #b7e4c7;background:#e9f8ef;color:#14532d}
+.sub-banner.warn{background:#fff8e8;border-color:#f2d9a6;color:#77500c}
+.sub-banner.expired{background:#fdecea;border-color:#f5c2c0;color:#8a1c14}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.modal-card{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
+.modal-card h2{margin:0 0 8px;color:var(--navy);font-size:21px}
+.price-tag{font-size:32px;font-weight:900;color:var(--green);margin:10px 0 4px}
+.upi-box{background:#f4f7fc;border:1px dashed #94a3b8;border-radius:12px;padding:10px;margin:12px 0;font-size:13px;word-break:break-all}
+.modal-actions{display:grid;gap:9px;margin-top:14px}
+.modal-actions a.primary-link{display:block;text-decoration:none;background:var(--green);color:#fff;padding:12px 15px;border-radius:10px;font-weight:700}
+.modal-actions a.wa-link{display:block;text-decoration:none;background:#128c7e;color:#fff;padding:12px 15px;border-radius:10px;font-weight:700}
+
+#agent textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+#agent .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}
+#agentHistory .item{padding:10px;border-bottom:1px solid var(--line)}
+#agentHistory .item:last-child{border-bottom:0}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0 14px">
+    <div class="brand">🇮🇳 BHARAT AI</div>
+    <div class="sub">दुकान ऑर्डर और बिजनेस मैनेजर • क्लाउड + ऑफलाइन संस्करण</div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="note" id="appNotice">BHARAT AI लोकल (ऑफलाइन) और Supabase क्लाउड दोनों मोड सपोर्ट करता है।</div>
+<div class="sub-banner warn" id="subBanner">
+  <span id="subBannerText">🎁 5 दिन का फ्री ट्रायल सक्रिय • इसके बाद ₹50/महीना</span>
+  <button class="small" type="button" id="openPaywallBtn">₹50/महीना प्लान</button>
+</div>
+
+<section class="card" id="cloudPanel" style="margin-bottom:14px">
+  <div class="row">
+    <h2 style="margin:0">☁️ BHARAT AI Cloud / Login</h2>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="pill warn" id="cloudState">कनेक्ट नहीं</span>
+      <button class="small" type="button" id="toggleCloudSetupBtn">कनेक्शन सेटिंग</button>
+    </div>
+  </div>
+
+  <div id="cloudSetupBox" style="margin-top:10px">
+    <p class="muted" style="margin-top:0">अपने Supabase Project URL और Publishable (anon) Key डालें। Secret / service_role key कभी न डालें।</p>
+    <form id="cloudConfigForm" style="margin-bottom:10px">
+      <input name="url" type="url" placeholder="Supabase Project URL (https://....supabase.co)" required>
+      <input name="key" type="text" placeholder="Supabase Publishable / Anon Key (sb_publishable_... या eyJ...)" required>
+      <button class="primary" type="submit">कनेक्शन सेव करें</button>
+    </form>
+  </div>
+
+  <div id="authBox">
+    <form id="authForm" style="margin-bottom:10px">
+      <input name="email" type="email" placeholder="ईमेल" autocomplete="username" required>
+      <input name="password" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)" autocomplete="current-password" required>
+      <input name="shop" placeholder="दुकान का नाम (पहली बार अकाउंट बनाते समय)">
+      <div class="actions">
+        <button class="primary" type="button" id="signupBtn">नया अकाउंट बनाएँ</button>
+        <button class="primary" type="submit">लॉगिन करें</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="actions">
+    <button class="small success" id="syncBtn" type="button" disabled>☁️ अभी Sync करें</button>
+    <button class="small" id="pullBtn" type="button" disabled>⬇️ क्लाउड से लोड करें</button>
+    <button class="small" id="diagBtn" type="button" disabled>🔍 क्लाउड जाँचें</button>
+    <button class="small danger" id="logoutBtn" type="button" disabled>लॉगआउट</button>
+  </div>
+
+  <div class="msg-box" id="cloudMessage" aria-live="polite">पहले URL और Publishable Key सेव करें, फिर ईमेल और पासवर्ड से लॉगिन करें।</div>
+
+  <details class="sqlbox" id="sqlHelpBox">
+    <summary>🛠️ Supabase टेबल / सिंक सेटअप SQL (अगर क्लाउड एरर आए तो इसे Supabase SQL Editor में चलाएँ)</summary>
+    <p class="muted" style="margin:6px 0">नीचे का पूरा SQL कॉपी करें → Supabase Dashboard → SQL Editor → New Query → पेस्ट करके <b>Run</b> दबाएँ।</p>
+    <button class="small success" type="button" id="copySqlBtn">📋 पूरा SQL कॉपी करें</button>
+    <pre class="sqlcode" id="setupSqlText"></pre>
+  </details>
+</section>
+
+<div class="tabs" id="tabs">
+  <button class="active" data-tab="home">डैशबोर्ड</button>
+  <button data-tab="orders">ऑर्डर</button>
+  <button data-tab="customers">ग्राहक</button>
+  <button data-tab="stock">स्टॉक</button>
+  <button data-tab="reports">रिपोर्ट</button>
+  <button data-tab="settings">सेटिंग</button>
+  <button data-tab="agent">🤖 AI एजेंट</button>
+  <button data-tab="growth">🚀 बिजनेस ग्रोथ</button>
+</div>
+
+<section class="panel active" id="home">
+  <h2>आज का कारोबार</h2>
+  <div class="grid">
+    <div class="card"><div class="muted">कुल ऑर्डर</div><div class="metric" id="mOrders">0</div></div>
+    <div class="card"><div class="muted">कुल बिक्री (रद्द छोड़कर)</div><div class="metric" id="mSales">₹0</div></div>
+    <div class="card"><div class="muted">बकाया रकम</div><div class="metric" id="mDue">₹0</div></div>
+    <div class="card"><div class="muted">ग्राहक</div><div class="metric" id="mCustomers">0</div></div>
+  </div>
+  <h2 style="margin-top:18px">जल्दी काम करें</h2>
+  <div class="grid">
+    <button class="primary" type="button" onclick="showTab('orders')">＋ नया ऑर्डर</button>
+    <button class="primary" type="button" onclick="showTab('customers')">＋ ग्राहक जोड़ें</button>
+    <button class="primary" type="button" onclick="showTab('stock')">＋ सामान जोड़ें</button>
+    <button class="primary" type="button" onclick="showTab('reports')">रिपोर्ट देखें</button>
+  </div>
+  <h2 style="margin-top:18px">BHARAT AI — 6 स्मार्ट फीचर</h2>
+  <div class="grid">
+    <button class="primary" type="button" onclick="showTab('orders')">1. ऑटो ऑर्डर मैनेजर</button>
+    <button class="primary" type="button" onclick="showTab('stock')">2. स्मार्ट कम-स्टॉक अलर्ट</button>
+    <button class="primary" type="button" onclick="showTab('agent')">3. AI ग्राहक सहायक</button>
+    <button class="primary" type="button" onclick="showTab('reports')">4. बिक्री / मुनाफा रिपोर्ट</button>
+    <button class="primary" type="button" onclick="showTab('orders'); setTimeout(()=>document.getElementById('orderSearch').focus(),100)">5. WhatsApp ऑर्डर अपडेट</button>
+    <button class="primary" type="button" onclick="showTab('agent'); setTimeout(()=>document.getElementById('agentVoice')?.click(),150)">6. हिंदी वॉइस कमांड</button>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <strong>ऑटोमेशन नियंत्रण</strong>
+    <p class="muted">ऑर्डर सेव करने पर उपलब्ध स्टॉक घटता है। कम स्टॉक सूची अपने-आप बनती है। WhatsApp संदेश तैयार होकर खुलेगा; भेजने के लिए WhatsApp में Send दबाना होगा।</p>
+    <div class="actions"><button class="small" type="button" onclick="requestStockAlerts()">कम-स्टॉक नोटिफिकेशन चालू करें</button><button class="small" type="button" onclick="sendDailySummary()">आज का सारांश WhatsApp पर</button></div>
+    <p class="muted" id="automationStatus">नोटिफिकेशन अनुमति अभी जाँची नहीं गई।</p>
+  </div>
+  <h2 style="margin-top:18px">कम स्टॉक चेतावनी</h2>
+  <div id="lowStock" class="list"></div>
+  <h2 style="margin-top:18px">हाल के ऑर्डर</h2>
+  <div id="recentOrders" class="list"></div>
+</section>
+
+<section class="panel" id="orders">
+  <h2 id="orderFormTitle">नया ऑर्डर दर्ज करें</h2>
+  <form id="orderForm" class="formgrid">
+    <input type="hidden" name="id">
+    <input name="customer" placeholder="ग्राहक का नाम" required>
+    <input name="phone" placeholder="मोबाइल नंबर" inputmode="tel">
+    <input name="product" placeholder="सामान / प्रोडक्ट" required>
+    <input name="qty" type="number" min="1" step="1" value="1" placeholder="मात्रा" required>
+    <input name="amount" type="number" min="0" step=".01" placeholder="कुल रकम ₹" required>
+    <input name="paid" type="number" min="0" step=".01" value="0" placeholder="जमा रकम ₹">
+    <select name="status">
+      <option>नया</option>
+      <option>पुष्टि हुआ</option>
+      <option>तैयार</option>
+      <option>डिलीवर</option>
+      <option>रद्द</option>
+    </select>
+    <input name="date" type="date" aria-label="ऑर्डर की तारीख">
+    <div class="wide actions">
+      <label><input type="checkbox" name="deductStock" style="width:auto" checked> सेव करते समय स्टॉक घटाएँ (यदि सामान स्टॉक में है)</label>
+    </div>
+    <button class="primary wide" type="submit">ऑर्डर सेव करें</button>
+    <button class="small wide" type="button" onclick="resetOrderForm()">फॉर्म साफ करें</button>
+  </form>
+  <div class="row"><h2>सभी ऑर्डर</h2><span class="muted" id="orderCount">0 ऑर्डर</span></div>
+  <div class="filters">
+    <input id="orderSearch" placeholder="नाम, मोबाइल या सामान खोजें">
+    <select id="statusFilter">
+      <option value="">सभी स्थितियाँ</option>
+      <option>नया</option>
+      <option>पुष्टि हुआ</option>
+      <option>तैयार</option>
+      <option>डिलीवर</option>
+      <option>रद्द</option>
+    </select>
+    <input id="dateFilter" type="date" aria-label="तारीख से छाँटें">
+  </div>
+  <div id="orderList" class="list"></div>
+</section>
+
+<section class="panel" id="customers">
+  <h2>ग्राहक जोड़ें</h2>
+  <form id="customerForm" class="formgrid">
+    <input name="name" placeholder="ग्राहक का नाम" required>
+    <input name="phone" placeholder="मोबाइल नंबर" inputmode="tel">
+    <input name="address" class="wide" placeholder="पता (वैकल्पिक)">
+    <button class="primary wide" type="submit">ग्राहक सेव करें</button>
+  </form>
+  <input id="customerSearch" placeholder="ग्राहक खोजें" style="margin-bottom:10px">
+  <div id="customerList" class="list"></div>
+</section>
+
+<section class="panel" id="stock">
+  <h2>स्टॉक में सामान जोड़ें</h2>
+  <form id="stockForm" class="formgrid">
+    <input name="name" placeholder="सामान का नाम" required>
+    <input name="qty" type="number" min="0" step="1" placeholder="मात्रा" required>
+    <input name="price" type="number" min="0" step=".01" placeholder="बिक्री कीमत / यूनिट ₹">
+    <input name="costPrice" type="number" min="0" step=".01" placeholder="खरीद लागत / यूनिट ₹ (मुनाफे के लिए)">
+    <input name="low" type="number" min="0" step="1" value="3" placeholder="कम स्टॉक सीमा">
+    <button class="primary wide" type="submit">स्टॉक सेव करें</button>
+  </form>
+  <input id="stockSearch" placeholder="स्टॉक खोजें" style="margin-bottom:10px">
+  <div id="stockList" class="list"></div>
+</section>
+
+<section class="panel" id="reports">
+  <h2>बिक्री रिपोर्ट</h2>
+  <div class="grid">
+    <div class="card"><div class="muted">कुल ऑर्डर रकम</div><div class="metric" id="rSales">₹0</div></div>
+    <div class="card"><div class="muted">जमा रकम</div><div class="metric" id="rPaid">₹0</div></div>
+    <div class="card"><div class="muted">बकाया रकम</div><div class="metric" id="rDue">₹0</div></div>
+    <div class="card"><div class="muted">डिलीवर ऑर्डर</div><div class="metric" id="rDelivered">0</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>तारीख के अनुसार सेल्स रिपोर्ट</h2>
+    <div class="filters">
+      <input id="reportFrom" type="date" aria-label="रिपोर्ट शुरू तारीख">
+      <input id="reportTo" type="date" aria-label="रिपोर्ट अंतिम तारीख">
+    </div>
+    <div class="actions">
+      <button class="small" type="button" onclick="setReportRange('today')">आज</button>
+      <button class="small" type="button" onclick="setReportRange('month')">यह महीना</button>
+      <button class="small" type="button" onclick="setReportRange('all')">सभी तारीख</button>
+    </div>
+    <p class="muted" id="reportRangeLabel">सभी तारीखों की रिपोर्ट</p>
+    <p class="muted">*मुनाफा उन्हीं सामानों पर निकलेगा जिनकी खरीद लागत स्टॉक में भरी गई है। अन्य ऑर्डर इसमें शामिल नहीं होंगे।</p>
+    <div class="grid">
+      <div class="card"><div class="muted">चुनी अवधि की बिक्री</div><div class="metric" id="rangeSales">₹0</div></div>
+      <div class="card"><div class="muted">चुनी अवधि में जमा</div><div class="metric" id="rangePaid">₹0</div></div>
+      <div class="card"><div class="muted">चुनी अवधि का बकाया</div><div class="metric" id="rangeDue">₹0</div></div>
+      <div class="card"><div class="muted">चुनी अवधि के ऑर्डर</div><div class="metric" id="rangeOrders">0</div></div>
+      <div class="card"><div class="muted">अनुमानित सकल मुनाफा*</div><div class="metric" id="rangeProfit">₹0</div></div>
+    </div>
+    <div class="actions"><button class="primary" type="button" onclick="exportSalesReport()">इस रिपोर्ट की CSV डाउनलोड</button></div>
+    <div id="salesReportList" class="list" style="margin-top:10px"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" type="button" onclick="exportCSV()">सभी ऑर्डर CSV डाउनलोड</button>
+    <button class="small" type="button" onclick="exportCustomersCSV()">ग्राहक CSV डाउनलोड</button>
+    <button class="small" type="button" onclick="exportStockCSV()">स्टॉक CSV डाउनलोड</button>
+    <button class="small" type="button" onclick="backupData()">पूरा बैकअप डाउनलोड</button>
+  </div>
+  <p class="muted">ऑर्डर सूची में हर ऑर्डर के साथ बिल / प्रिंट विकल्प मिलेगा।</p>
+</section>
+
+<section class="panel" id="growth">
+  <h2>🚀 BHARAT AI बिजनेस ग्रोथ सेंटर</h2>
+  <p class="muted">आपके इसी डिवाइस/क्लाउड में मौजूद दुकान रिकॉर्ड से उपयोगी काम और सुझाव। कोई बिक्री या ग्राहक डेटा अनुमान से नहीं बनाया जाता।</p>
+  <div class="grid">
+    <div class="card"><div class="muted">आज की बिक्री</div><div class="metric" id="gTodaySales">₹0</div></div>
+    <div class="card"><div class="muted">आज के ऑर्डर</div><div class="metric" id="gTodayOrders">0</div></div>
+    <div class="card"><div class="muted">वसूली योग्य बकाया</div><div class="metric" id="gDue">₹0</div></div>
+    <div class="card"><div class="muted">कम स्टॉक आइटम</div><div class="metric" id="gLowStock">0</div></div>
+  </div>
+  <h3>📌 आज के जरूरी काम</h3>
+  <div class="card" id="gActionList">रिकॉर्ड लोड हो रहे हैं…</div>
+  <h3>💬 ग्राहक भुगतान फॉलो-अप</h3>
+  <p class="muted">मोबाइल नंबर दर्ज ग्राहक के लिए WhatsApp संदेश तैयार होगा। भेजने से पहले आप संदेश जाँच सकते हैं और WhatsApp में Send दबाएँगे।</p>
+  <div id="gDueList"></div>
+  <h3>🛒 स्मार्ट खरीद सूची</h3>
+  <div class="card" id="gPurchaseList">स्टॉक रिकॉर्ड के आधार पर सूची तैयार होगी।</div>
+  <div class="grid" style="margin-top:12px">
+    <button class="primary" type="button" id="gRefresh">↻ रिपोर्ट अपडेट करें</button>
+    <button type="button" id="gExportTasks">📥 खरीद/फॉलो-अप CSV</button>
+    <button type="button" id="gShareSummary">📲 आज का बिजनेस सारांश WhatsApp</button>
+  </div>
+  <h3>🧠 बिक्री से मिलने वाले संकेत</h3>
+  <div class="card" id="gInsights">पर्याप्त रिकॉर्ड होने पर संकेत दिखाई देंगे।</div>
+  <h3>🔐 जरूरी सीमाएँ</h3>
+  <div class="card muted">यह पैनल रिकॉर्ड-आधारित नियमों से काम करता है; इसे इंटरनेट वाला जनरेटिव AI या अपने-आप WhatsApp संदेश भेजने वाला सिस्टम न समझें। WhatsApp, पेमेंट गेटवे, SMS और ऑनलाइन AI के लिए अलग आधिकारिक API/सर्वर व अनुमतियाँ चाहिए। ग्राहक डेटा सुरक्षित रखने के लिए Supabase में RLS चालू रखें और केवल Publishable/anon key इस्तेमाल करें।</div>
+</section>
+
+<section class="panel" id="settings">
+  <h2>दुकान की जानकारी</h2>
+  <form id="settingsForm">
+    <input name="shop" placeholder="दुकान / बिजनेस का नाम">
+    <input name="owner" placeholder="मालिक का नाम">
+    <input name="phone" placeholder="दुकान का WhatsApp नंबर" inputmode="tel">
+    <input name="address" placeholder="दुकान का पता">
+    <button class="primary" type="submit">जानकारी सेव करें</button>
+  </form>
+  <div class="card">
+    <strong id="shopTitle">मेरी दुकान</strong>
+    <p class="muted" id="shopDetails">दुकान की जानकारी यहाँ दिखेगी।</p>
+  </div>
+  <h2>BHARAT AI SaaS सदस्यता (5 दिन फ्री • ₹50/महीना)</h2>
+  <div class="card">
+    <strong id="saasPlanName">5-दिन फ्री ट्रायल</strong>
+    <p class="muted" id="saasPlanStatus">सदस्यता की स्थिति जाँची जा रही है...</p>
+    <div class="actions">
+      <button class="small" type="button" id="refreshSaasBtn">सदस्यता स्थिति जाँचें</button>
+      <button class="primary" type="button" id="upgradePlanBtn">₹50/महीना प्लान सक्रिय करें</button>
+    </div>
+  </div>
+  <h2>डेटा प्रबंधन</h2>
+  <div class="actions">
+    <button class="small" type="button" onclick="backupData()">बैकअप डाउनलोड</button>
+    <label class="small" style="cursor:pointer">बैकअप वापस लाएँ
+      <input id="restoreFile" type="file" accept=".json,application/json" style="display:block;margin-top:6px;padding:5px">
+    </label>
+    <button class="small danger" type="button" onclick="clearData()">सारा डेटा मिटाएँ</button>
+  </div>
+  <p class="muted">बैकअप JSON फाइल सुरक्षित रखें। ब्राउज़र का डेटा साफ करने या ऐप हटाने से स्थानीय रिकॉर्ड मिट सकते हैं।</p>
+</section>
+<section class="panel" id="agent">
+  <h2>🤖 BHARAT AI स्मार्ट सहायक</h2>
+  <div class="note">यह संस्करण दुकान के सेव किए हुए स्टॉक, ऑर्डर और बिक्री से लोकल जवाब बनाता है। आपका ग्राहक डेटा किसी बाहरी AI सर्वर को नहीं भेजा जाता। इंटरनेट-आधारित जनरेटिव AI के लिए अलग सुरक्षित सर्वर/API सेटअप चाहिए।</div>
+  <div class="card">
+    <strong>दुकान से सवाल पूछें</strong>
+    <p class="muted">उदाहरण: आज की बिक्री कितनी है? कौन सा सामान कम है? शर्मा जी का कितना बकाया है?</p>
+    <textarea id="agentCommand" placeholder="अपना सवाल लिखें या आवाज़ से बोलें..."></textarea>
+    <div class="actions">
+      <button class="primary" type="button" id="agentRun">जवाब पाएँ</button>
+      <button class="small" type="button" id="agentVoice">🎙️ बोलकर पूछें</button>
+      <button class="small" type="button" id="agentClear">साफ करें</button>
+    </div>
+    <div class="msg-box" id="agentStatus">लोकल सहायक तैयार है।</div>
+    <div class="msg-box ok" id="agentOutput" aria-live="polite">नमस्ते! मैं आपकी दुकान के रिकॉर्ड के आधार पर मदद कर सकता हूँ।</div>
+  </div>
+  <h2>एक टच वाले सवाल</h2>
+  <div class="grid">
+    <button class="small" type="button" data-agent-cmd="आज की बिक्री बताओ">आज की बिक्री</button>
+    <button class="small" type="button" data-agent-cmd="कुल बकाया कितना है">कुल बकाया</button>
+    <button class="small" type="button" data-agent-cmd="कम स्टॉक बताओ">कम स्टॉक</button>
+    <button class="small" type="button" data-agent-cmd="कुल ग्राहक कितने हैं">ग्राहक संख्या</button>
+    <button class="small" type="button" data-agent-cmd="कुल ऑर्डर कितने हैं">कुल ऑर्डर</button>
+    <button class="small" type="button" data-agent-cmd="आज का सारांश बताओ">आज का सारांश</button>
+    <button class="small" type="button" data-agent-cmd="इस महीने की बिक्री बताओ">महीने की बिक्री</button>
+    <button class="small" type="button" data-agent-cmd="सबसे ज्यादा बकाया ग्राहक बताओ">बकाया ग्राहक</button>
+    <button class="small" type="button" data-agent-cmd="स्टॉक खरीद सूची बनाओ">स्मार्ट खरीद सूची</button>
+  </div>
+  <h2>हाल के जवाब</h2>
+  <div id="agentHistory" class="list"><div class="empty">आपके सवालों के जवाब यहाँ दिखेंगे।</div></div>
+  <h2>ग्राहक संदेश सहायक</h2>
+  <div class="card">
+    <p class="muted">ग्राहक को भेजने के लिए उपलब्ध जानकारी से जवाब तैयार करें। कीमत/स्टॉक रिकॉर्ड में न हो तो सहायक अनुमान नहीं लगाएगा।</p>
+    <input id="replyCustomer" placeholder="ग्राहक का नाम (वैकल्पिक)">
+    <input id="replyProduct" placeholder="सामान का नाम">
+    <select id="replyTopic"><option value="price">कीमत पूछी है</option><option value="stock">स्टॉक उपलब्धता</option><option value="delivery">ऑर्डर / डिलीवरी स्थिति</option><option value="thanks">धन्यवाद संदेश</option></select>
+    <button class="primary" type="button" id="makeCustomerReply">जवाब तैयार करें</button>
+    <div class="msg-box" id="customerReplyOutput">तैयार संदेश यहाँ दिखाई देगा।</div>
+    <div class="actions"><button class="small" type="button" id="copyCustomerReply">जवाब कॉपी करें</button></div>
+  </div>
+</section>
+
+</main>
+
+<div class="modal-backdrop hidden" id="paywallModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 id="paywallTitle">🔒 5 दिन का फ्री ट्रायल समाप्त</h2>
+    <p class="muted" id="paywallDesc">BHARAT AI का इस्तेमाल जारी रखने के लिए मासिक सदस्यता लें। आपका सारा डेटा सुरक्षित है।</p>
+    <div class="price-tag">₹50 <span style="font-size:15px;font-weight:600;color:var(--muted)">/ महीना</span></div>
+    <div class="muted">अनलिमिटेड ऑर्डर • ग्राहक • स्टॉक • क्लाउड बैकअप • बिल प्रिंट</div>
+    <div class="upi-box">
+      <div><b>UPI ID:</b> <span id="upiIdText">aloks8857@okhdfcbank</span></div>
+      <div class="muted" id="shopIdHint" style="margin-top:4px"></div>
+    </div>
+    <div class="modal-actions">
+      <a class="primary-link" id="upiPayLink" href="#">💳 UPI से ₹50 भुगतान करें</a>
+      <a class="wa-link" id="waPayLink" target="_blank" rel="noopener" href="#">📲 भुगतान का स्क्रीनशॉट WhatsApp करें</a>
+      <button class="primary" type="button" id="checkSubModalBtn">🔄 भुगतान के बाद सदस्यता जाँचें</button>
+      <button class="small" type="button" id="closePaywallBtn">अभी बंद करें (केवल ट्रायल में)</button>
+    </div>
+  </div>
+</div>
+
+<footer>BHARAT AI • Shop Manager • Local + Supabase Cloud</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.addEventListener('error', function(e){
+  const n = document.getElementById('appNotice');
+  if(n && /supabase/i.test(String(e.message || ''))){
+    n.textContent = 'क्लाउड लाइब्रेरी लोड नहीं हुई। इंटरनेट कनेक्शन जाँचें; लोकल मोड उपलब्ध है।';
+  }
+});
+</script>
+<script>
+const KEY = 'bharat_ai_shop_v2';
+const CFGKEY = 'bharat_ai_supabase_config_v1';
+// BHARAT AI Supabase project configuration (publishable key only)
+const DEFAULT_SUPABASE_CONFIG = {
+  url: 'https://fdvqdladjfomscfugoya.supabase.co',
+  key: 'sb_publishable_QCpxTJUCtMTP28qh5LuFJQ_EPIS6oaF'
+};
+const LAST_SHOP_KEY = 'bharat_ai_last_shop_id';
+const blank = () => ({orders:[], customers:[], stock:[], settings:{shop:'', owner:'', phone:'', address:''}});
+const validStatuses = ['नया','पुष्टि हुआ','तैयार','डिलीवर','रद्द'];
+const TRIAL_DAYS = 5;
+const MONTHLY_FEE = 50;
+const ADMIN_UPI_ID = 'aloks8857@okhdfcbank';         // यहाँ अपना असली UPI ID डालें (जैसे: 9876543210@ybl)
+const ADMIN_WHATSAPP = '919695975597';      // यहाँ अपना WhatsApp नंबर डालें (91 के साथ)
+const LOCAL_TRIAL_KEY = 'bharat_ai_trial_start_v1';
+let subscriptionExpired = false;
+
+const SETUP_SQL = `-- BHARAT AI COMPLETE SUPABASE SETUP (Safe to run multiple times)
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS public.ba_shops (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  shop_name text NOT NULL DEFAULT 'मेरी दुकान',
+  owner_name text DEFAULT '',
+  phone text DEFAULT '',
+  address text DEFAULT '',
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.ba_products (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  shop_id uuid NOT NULL REFERENCES public.ba_shops(id) ON DELETE CASCADE,
+  local_id text NOT NULL,
+  name text NOT NULL,
+  quantity numeric DEFAULT 0,
+  price numeric DEFAULT 0,
+  low_stock_limit numeric DEFAULT 3,
+  updated_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.ba_customers (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  shop_id uuid NOT NULL REFERENCES public.ba_shops(id) ON DELETE CASCADE,
+  local_id text NOT NULL,
+  name text NOT NULL,
+  phone text DEFAULT '',
+  address text DEFAULT '',
+  updated_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.ba_orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  shop_id uuid NOT NULL REFERENCES public.ba_shops(id) ON DELETE CASCADE,
+  local_id text NOT NULL,
+  customer_name text NOT NULL,
+  phone text DEFAULT '',
+  product_name text NOT NULL,
+  quantity numeric DEFAULT 1,
+  amount numeric DEFAULT 0,
+  paid numeric DEFAULT 0,
+  status text DEFAULT 'नया',
+  order_date text DEFAULT '',
+  stock_deducted boolean DEFAULT false,
+  updated_at timestamptz DEFAULT now()
+);
+
+-- Ensure columns exist if tables were created earlier
+ALTER TABLE public.ba_products ADD COLUMN IF NOT EXISTS local_id text;
+ALTER TABLE public.ba_products ADD COLUMN IF NOT EXISTS low_stock_limit numeric DEFAULT 3;
+ALTER TABLE public.ba_customers ADD COLUMN IF NOT EXISTS local_id text;
+ALTER TABLE public.ba_orders ADD COLUMN IF NOT EXISTS local_id text;
+ALTER TABLE public.ba_orders ADD COLUMN IF NOT EXISTS stock_deducted boolean DEFAULT false;
+
+-- Unique indexes for reliable upsert sync
+CREATE UNIQUE INDEX IF NOT EXISTS ba_products_shop_local_uidx ON public.ba_products(shop_id, local_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ba_customers_shop_local_uidx ON public.ba_customers(shop_id, local_id);
+CREATE UNIQUE INDEX IF NOT EXISTS ba_orders_shop_local_uidx ON public.ba_orders(shop_id, local_id);
+
+-- Permissions
+GRANT USAGE ON SCHEMA public TO authenticated, anon;
+GRANT ALL ON TABLE public.ba_shops, public.ba_products, public.ba_customers, public.ba_orders TO authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- Row Level Security (Per-shop secure policies)
+ALTER TABLE public.ba_shops ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ba_products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ba_customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ba_orders ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "allow_auth_all" ON public.ba_shops;
+DROP POLICY IF EXISTS "ba_shops_owner_all" ON public.ba_shops;
+CREATE POLICY "ba_shops_owner_all" ON public.ba_shops
+  FOR ALL TO authenticated
+  USING (owner_id = auth.uid())
+  WITH CHECK (owner_id = auth.uid());
+
+DROP POLICY IF EXISTS "allow_auth_all" ON public.ba_products;
+DROP POLICY IF EXISTS "ba_products_owner_all" ON public.ba_products;
+CREATE POLICY "ba_products_owner_all" ON public.ba_products
+  FOR ALL TO authenticated
+  USING (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()))
+  WITH CHECK (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()));
+
+DROP POLICY IF EXISTS "allow_auth_all" ON public.ba_customers;
+DROP POLICY IF EXISTS "ba_customers_owner_all" ON public.ba_customers;
+CREATE POLICY "ba_customers_owner_all" ON public.ba_customers
+  FOR ALL TO authenticated
+  USING (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()))
+  WITH CHECK (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()));
+
+DROP POLICY IF EXISTS "allow_auth_all" ON public.ba_orders;
+DROP POLICY IF EXISTS "ba_orders_owner_all" ON public.ba_orders;
+CREATE POLICY "ba_orders_owner_all" ON public.ba_orders
+  FOR ALL TO authenticated
+  USING (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()))
+  WITH CHECK (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()));
+
+CREATE TABLE IF NOT EXISTS public.ba_subscriptions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  shop_id uuid NOT NULL UNIQUE REFERENCES public.ba_shops(id) ON DELETE CASCADE,
+  plan text NOT NULL DEFAULT 'trial',
+  status text NOT NULL DEFAULT 'trialing',
+  monthly_price numeric NOT NULL DEFAULT 50,
+  trial_ends_at timestamptz NOT NULL DEFAULT (now() + interval '5 days'),
+  current_period_end timestamptz,
+  updated_at timestamptz DEFAULT now()
+);
+
+GRANT ALL ON TABLE public.ba_subscriptions TO authenticated;
+ALTER TABLE public.ba_subscriptions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "ba_subscriptions_owner_select" ON public.ba_subscriptions;
+CREATE POLICY "ba_subscriptions_owner_select" ON public.ba_subscriptions
+  FOR SELECT TO authenticated
+  USING (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()));
+
+DROP POLICY IF EXISTS "ba_subscriptions_owner_insert" ON public.ba_subscriptions;
+CREATE POLICY "ba_subscriptions_owner_insert" ON public.ba_subscriptions
+  FOR INSERT TO authenticated
+  WITH CHECK (shop_id IN (SELECT id FROM public.ba_shops WHERE owner_id = auth.uid()));
+
+NOTIFY pgrst, 'reload schema';
+`;
+
+document.getElementById('setupSqlText').textContent = SETUP_SQL;
+document.getElementById('copySqlBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(SETUP_SQL);
+    cloudMsg('SQL कोड कॉपी हो गया! अब Supabase → SQL Editor → New Query में पेस्ट करके Run दबाएँ।', 'ok');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = SETUP_SQL;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    cloudMsg('SQL कोड कॉपी हो गया! अब Supabase SQL Editor में पेस्ट करके Run दबाएँ।', 'ok');
+  }
+});
+
+let db = blank();
+try {
+  const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (old) {
+    db = {...blank(), ...old, settings:{...blank().settings, ...(old.settings || {})}};
+  } else {
+    const v1 = JSON.parse(localStorage.getItem('bharat_ai_shop_v1') || 'null');
+    if (v1) db = {...blank(), ...v1, settings:{...blank().settings, ...(v1.settings || {})}};
+  }
+} catch(e) {}
+
+let sb = null, currentUser = null, currentShop = null, cloudBusy = false, cloudSyncQueued = false;
+
+function cloudMsg(m, type='') {
+  const el = document.getElementById('cloudMessage');
+  if (!el) return;
+  el.textContent = m;
+  el.className = 'msg-box' + (type ? ' ' + type : '');
+}
+
+function cloudState(m, kind='warn') {
+  const el = document.getElementById('cloudState');
+  if (!el) return;
+  el.textContent = m;
+  el.className = 'pill ' + kind;
+}
+
+function genId(prefix) {
+  if (window.crypto && crypto.randomUUID) return prefix + '_' + crypto.randomUUID();
+  return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+}
+
+function ensureUniqueLocalIds() {
+  const fixArr = (arr, prefix) => {
+    const seen = new Set();
+    for (const x of arr) {
+      let lid = x._cloud_id ? String(x._cloud_id) : (x.id !== undefined && x.id !== null ? String(x.id) : genId(prefix));
+      while (seen.has(lid)) lid = genId(prefix);
+      seen.add(lid);
+      x._cloud_id = lid;
+    }
+  };
+  fixArr(db.stock, 'product');
+  fixArr(db.customers, 'customer');
+  fixArr(db.orders, 'order');
+}
+
+function hasLocalData() {
+  return (db.orders.length + db.customers.length + db.stock.length) > 0;
+}
+
+function formatCloudError(err) {
+  const raw = String(err?.message || err?.details || err || 'अज्ञात त्रुटि');
+  if (/permission denied|row-level security|42501/i.test(raw)) {
+    return 'डेटाबेस परमिशन (RLS) ब्लॉक है (' + raw + ')। नीचे "Supabase टेबल / सिंक सेटअप SQL" खोलें, SQL कॉपी करके Supabase SQL Editor में Run करें।';
+  }
+  if (/relation .* does not exist|42P01|schema cache|Could not find the table/i.test(raw)) {
+    return 'Supabase में जरूरी टेबल नहीं मिली (' + raw + ')। नीचे दिया गया पूरा SQL कॉपी करके Supabase SQL Editor में Run करें।';
+  }
+  if (/column .* does not exist|42703|Could not find the '.*' column/i.test(raw)) {
+    return 'Supabase टेबल में कोई कॉलम कम है (' + raw + ')। नीचे दिया गया पूरा SQL Supabase SQL Editor में Run करें।';
+  }
+  if (/Failed to fetch|NetworkError|Load failed/i.test(raw)) {
+    return 'इंटरनेट या Supabase URL से कनेक्शन नहीं हो पाया। अपना इंटरनेट और Project URL जाँचें।';
+  }
+  return raw;
+}
+
+function setAuthUI() {
+  const loggedIn = !!currentUser;
+  document.getElementById('syncBtn').disabled = !loggedIn;
+  document.getElementById('pullBtn').disabled = !loggedIn;
+  document.getElementById('diagBtn').disabled = !loggedIn;
+  document.getElementById('logoutBtn').disabled = !loggedIn;
+  document.getElementById('authBox').classList.toggle('hidden', loggedIn);
+  if (loggedIn) {
+    document.getElementById('cloudSetupBox').classList.add('hidden');
+    cloudState('लॉगिन: ' + currentUser.email, 'good');
+  } else if (sb) {
+    cloudState('कनेक्शन तैयार', 'good');
+  } else {
+    cloudState('कनेक्ट नहीं', 'warn');
+  }
+}
+
+document.getElementById('toggleCloudSetupBtn').addEventListener('click', () => {
+  document.getElementById('cloudSetupBox').classList.toggle('hidden');
+});
+
+function initCloud() {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(CFGKEY) || '{}'); } catch(e) {}
+  // Use the project settings supplied by the owner when no device config exists.
+  if (!c.url || !c.key) {
+    c = { ...DEFAULT_SUPABASE_CONFIG, ...c };
+    try { localStorage.setItem(CFGKEY, JSON.stringify(c)); } catch(e) {}
+  }
+  const f = document.getElementById('cloudConfigForm');
+  if (c.url) f.elements.url.value = c.url;
+  if (c.key) f.elements.key.value = c.key;
+  if (c.url && c.key && window.supabase) {
+    try {
+      sb = window.supabase.createClient(c.url, c.key);
+      document.getElementById('cloudSetupBox').classList.add('hidden');
+      cloudState('कनेक्शन तैयार', 'good');
+      cloudMsg('कनेक्शन तैयार है। लॉगिन सेशन जाँचा जा रहा है...');
+      restoreCloudSession();
+    } catch(e) {
+      cloudState('कनेक्शन एरर', 'err');
+      cloudMsg('कनेक्शन सेट नहीं हुआ: ' + e.message, 'err');
+    }
+  } else {
+    document.getElementById('cloudSetupBox').classList.remove('hidden');
+  }
+}
+
+async function ensureActiveUser() {
+  if (!sb) throw new Error('पहले Supabase URL और Key सेव करें।');
+  if (currentUser) return currentUser;
+  const r = await sb.auth.getSession();
+  if (r.error) throw r.error;
+  if (r.data && r.data.session && r.data.session.user) {
+    currentUser = r.data.session.user;
+    setAuthUI();
+    return currentUser;
+  }
+  throw new Error('पहले ईमेल और पासवर्ड से लॉगिन करें।');
+}
+
+async function ensureShop(shopName) {
+  await ensureActiveUser();
+  const q = await sb.from('ba_shops').select('*').eq('owner_id', currentUser.id).limit(1);
+  if (q.error) throw q.error;
+  if (q.data && q.data.length) {
+    currentShop = q.data[0];
+    return currentShop;
+  }
+  const name = String(shopName || db.settings.shop || 'मेरी दुकान').trim() || 'मेरी दुकान';
+  const ins = await sb.from('ba_shops').insert({
+    owner_id: currentUser.id,
+    shop_name: name,
+    owner_name: db.settings.owner || '',
+    phone: db.settings.phone || '',
+    address: db.settings.address || ''
+  }).select().single();
+  if (ins.error) throw ins.error;
+  currentShop = ins.data;
+  return currentShop;
+}
+
+async function fetchCloudSnapshot() {
+  await ensureShop('');
+  const [p, c, o] = await Promise.all([
+    sb.from('ba_products').select('*').eq('shop_id', currentShop.id),
+    sb.from('ba_customers').select('*').eq('shop_id', currentShop.id),
+    sb.from('ba_orders').select('*').eq('shop_id', currentShop.id)
+  ]);
+  for (const x of [p, c, o]) {
+    if (x.error) throw x.error;
+  }
+  const stock = (p.data || []).map(x => ({
+    _cloud_id: String(x.local_id || x.id),
+    name: x.name || '',
+    qty: Number(x.quantity || 0),
+    price: Number(x.price || 0),
+    low: Number(x.low_stock_limit ?? 3)
+  }));
+  const customers = (c.data || []).map(x => ({
+    _cloud_id: String(x.local_id || x.id),
+    name: x.name || '',
+    phone: x.phone || '',
+    address: x.address || ''
+  }));
+  const orders = (o.data || []).map(x => ({
+    id: /^\d+$/.test(String(x.local_id || '')) ? Number(x.local_id) : String(x.local_id || x.id),
+    _cloud_id: String(x.local_id || x.id),
+    customer: x.customer_name || '',
+    phone: x.phone || '',
+    product: x.product_name || '',
+    qty: Number(x.quantity || 1),
+    amount: Number(x.amount || 0),
+    paid: Number(x.paid || 0),
+    status: validStatuses.includes(x.status) ? x.status : 'नया',
+    date: x.order_date || today(),
+    stockDeducted: !!x.stock_deducted
+  }));
+  return {
+    stock,
+    customers,
+    orders,
+    count: stock.length + customers.length + orders.length
+  };
+}
+
+// Smart load: NEVER wipes local data if cloud is empty!
+async function loadCloud({ forceOverwrite = false } = {}) {
+  const snap = await fetchCloudSnapshot();
+  const prevShopId = localStorage.getItem(LAST_SHOP_KEY);
+  const sameShop = !prevShopId || prevShopId === String(currentShop.id);
+
+  if (snap.count === 0 && hasLocalData() && !forceOverwrite && sameShop) {
+    // Cloud is empty but device has local data -> keep local data and push it to cloud!
+    localStorage.setItem(LAST_SHOP_KEY, String(currentShop.id));
+    await syncCloud();
+    return { pushedLocal: true, count: db.orders.length + db.customers.length + db.stock.length };
+  }
+
+  db.stock = snap.stock;
+  db.customers = snap.customers;
+  db.orders = snap.orders;
+  db.settings = {
+    shop: currentShop.shop_name || db.settings.shop || '',
+    owner: currentShop.owner_name || db.settings.owner || '',
+    phone: currentShop.phone || db.settings.phone || '',
+    address: currentShop.address || db.settings.address || ''
+  };
+  localStorage.setItem(LAST_SHOP_KEY, String(currentShop.id));
+  localStorage.setItem(KEY, JSON.stringify(db));
+  render();
+  return { pushedLocal: false, count: snap.count };
+}
+
+// Fallback-safe upsert: works even if UNIQUE(shop_id, local_id) index was not created yet
+async function safeUpsertTable(table, rows) {
+  if (!rows.length) return;
+  const r = await sb.from(table).upsert(rows, { onConflict: 'shop_id,local_id' });
+  if (!r.error) return;
+
+  const msg = String(r.error.message || '');
+  if (!/on conflict|constraint|42P10|unique/i.test(msg)) {
+    throw r.error;
+  }
+
+  // Manual fallback when unique index is missing in Supabase
+  const existing = await sb.from(table).select('id, local_id').eq('shop_id', currentShop.id);
+  if (existing.error) throw existing.error;
+  const map = new Map();
+  for (const item of (existing.data || [])) {
+    if (item.local_id) map.set(String(item.local_id), item.id);
+  }
+  const toInsert = [];
+  for (const row of rows) {
+    const existingId = map.get(String(row.local_id));
+    if (existingId) {
+      const upd = await sb.from(table).update(row).eq('id', existingId);
+      if (upd.error) throw upd.error;
+    } else {
+      toInsert.push(row);
+    }
+  }
+  if (toInsert.length) {
+    const ins = await sb.from(table).insert(toInsert);
+    if (ins.error) throw ins.error;
+  }
+}
+
+async function syncCloud() {
+  await ensureActiveUser();
+  if (!currentShop) await ensureShop('');
+
+  if (cloudBusy) {
+    cloudSyncQueued = true;
+    return;
+  }
+  cloudBusy = true;
+  document.getElementById('syncBtn').disabled = true;
+  cloudState('सिंक हो रहा है...', 'warn');
+
+  try {
+    ensureUniqueLocalIds();
+    const products = db.stock.map(x => ({
+      shop_id: currentShop.id,
+      local_id: String(x._cloud_id),
+      name: x.name,
+      quantity: Number(x.qty || 0),
+      price: Number(x.price || 0),
+      low_stock_limit: Number(x.low ?? 3)
+    }));
+    const customers = db.customers.map(x => ({
+      shop_id: currentShop.id,
+      local_id: String(x._cloud_id),
+      name: x.name,
+      phone: x.phone || '',
+      address: x.address || ''
+    }));
+    const orders = db.orders.map(x => ({
+      shop_id: currentShop.id,
+      local_id: String(x._cloud_id),
+      customer_name: x.customer,
+      phone: x.phone || '',
+      product_name: x.product,
+      quantity: Number(x.qty || 1),
+      amount: Number(x.amount || 0),
+      paid: Number(x.paid || 0),
+      status: x.status || 'नया',
+      order_date: x.date || today(),
+      stock_deducted: !!x.stockDeducted
+    }));
+
+    for (const [table, rows] of [['ba_products', products], ['ba_customers', customers], ['ba_orders', orders]]) {
+      await safeUpsertTable(table, rows);
+
+      const remote = await sb.from(table).select('id, local_id').eq('shop_id', currentShop.id);
+      if (remote.error) throw remote.error;
+      const keep = new Set(rows.map(x => String(x.local_id)));
+      const deleteIds = (remote.data || [])
+        .filter(item => !item.local_id || !keep.has(String(item.local_id)))
+        .map(item => item.id);
+
+      if (deleteIds.length) {
+        const del = await sb.from(table).delete().in('id', deleteIds);
+        if (del.error) throw del.error;
+      }
+    }
+
+    const shopUpdate = await sb.from('ba_shops').update({
+      shop_name: db.settings.shop || currentShop.shop_name || 'मेरी दुकान',
+      owner_name: db.settings.owner || '',
+      phone: db.settings.phone || '',
+      address: db.settings.address || ''
+    }).eq('id', currentShop.id);
+    if (shopUpdate.error) throw shopUpdate.error;
+
+    localStorage.setItem(LAST_SHOP_KEY, String(currentShop.id));
+    localStorage.setItem(KEY, JSON.stringify(db));
+    const timeStr = new Date().toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    cloudState('सिंक सफल', 'good');
+    cloudMsg(`सिंक सफल (${timeStr})! ऑर्डर: ${orders.length}, ग्राहक: ${customers.length}, स्टॉक: ${products.length} — सब क्लाउड में सुरक्षित हैं।`, 'ok');
+  } catch (err) {
+    cloudState('सिंक एरर', 'err');
+    throw err;
+  } finally {
+    cloudBusy = false;
+    document.getElementById('syncBtn').disabled = !currentUser;
+    if (cloudSyncQueued) {
+      cloudSyncQueued = false;
+      queueMicrotask(() => syncCloud().catch(e => cloudMsg('सिंक नहीं हुआ: ' + formatCloudError(e), 'err')));
+    }
+  }
+}
+
+async function restoreCloudSession() {
+  if (!sb) return;
+  try {
+    const r = await sb.auth.getSession();
+    if (r.error) throw r.error;
+    if (!r.data.session) {
+      setAuthUI();
+      cloudMsg('कनेक्शन तैयार है। अब ईमेल और पासवर्ड से लॉगिन करें।');
+      return;
+    }
+    currentUser = r.data.session.user;
+    setAuthUI();
+    cloudMsg('लॉगिन मिला। क्लाउड डेटा लोड किया जा रहा है...');
+    const res = await loadCloud();
+    await refreshSaasStatus();
+    if (res.pushedLocal) {
+      cloudMsg('आपका लॉगिन जुड़ गया और डिवाइस का डेटा क्लाउड में सिंक हो गया।', 'ok');
+    } else {
+      cloudMsg(`लॉगिन जुड़ गया और क्लाउड डेटा लोड हो गया (${res.count} रिकॉर्ड)।`, 'ok');
+    }
+  } catch (e) {
+    setAuthUI();
+    cloudState('डेटा एरर', 'err');
+    cloudMsg('क्लाउड डेटा नहीं मिल सका: ' + formatCloudError(e), 'err');
+    document.getElementById('sqlHelpBox').open = true;
+  }
+}
+
+document.getElementById('cloudConfigForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const rawUrl = f.elements.url.value.trim().replace(/\s+/g, '');
+  const cleanUrl = rawUrl.replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
+  const key = f.elements.key.value.trim().replace(/\s+/g, '');
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl)) {
+    alert('Project URL सही भरें (उदाहरण: https://xxxx.supabase.co)।');
+    return;
+  }
+  f.elements.url.value = cleanUrl;
+  if (!key.startsWith('sb_publishable_') && !key.startsWith('eyJ')) {
+    alert('Publishable / Anon Key सही भरें। Secret/Service Role Key न डालें।');
+    return;
+  }
+  localStorage.setItem(CFGKEY, JSON.stringify({url: cleanUrl, key}));
+  initCloud();
+});
+
+document.getElementById('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!sb) { alert('पहले Project URL और Publishable Key सेव करें।'); return; }
+  const f = e.target;
+  cloudMsg('ईमेल और पासवर्ड जाँचे जा रहे हैं...');
+  try {
+    const r = await sb.auth.signInWithPassword({
+      email: f.elements.email.value.trim(),
+      password: f.elements.password.value
+    });
+    if (r.error) throw r.error;
+    currentUser = r.data.user;
+    setAuthUI();
+    cloudMsg('लॉगिन सफल। आपकी दुकान और क्लाउड डेटा लोड किया जा रहा है...');
+    await ensureShop(f.elements.shop.value);
+    const res = await loadCloud();
+    await refreshSaasStatus();
+    if (res.pushedLocal) {
+      cloudMsg('लॉगिन सफल! आपके डिवाइस का डेटा क्लाउड में सिंक हो गया।', 'ok');
+    } else {
+      cloudMsg(`लॉगिन सफल! दुकान खुल गई और क्लाउड डेटा लोड हो गया (${res.count} रिकॉर्ड)।`, 'ok');
+    }
+  } catch (err) {
+    setAuthUI();
+    cloudState('लॉगिन/डेटा एरर', 'err');
+    if (currentUser) {
+      cloudMsg('लॉगिन तो हो गया, लेकिन क्लाउड डेटा नहीं मिल सका: ' + formatCloudError(err), 'err');
+      document.getElementById('sqlHelpBox').open = true;
+    } else {
+      cloudMsg('लॉगिन नहीं हुआ: ' + formatCloudError(err), 'err');
+    }
+  }
+});
+
+document.getElementById('signupBtn').addEventListener('click', async () => {
+  if (!sb) { alert('पहले Project URL और Publishable Key सेव करें।'); return; }
+  const f = document.getElementById('authForm');
+  const email = f.elements.email.value.trim();
+  const password = f.elements.password.value;
+  const shop = f.elements.shop.value.trim();
+  if (!email || password.length < 6 || !shop) {
+    alert('ईमेल, कम से कम 6 अक्षर का पासवर्ड और दुकान का नाम भरें।');
+    return;
+  }
+  cloudMsg('नया अकाउंट बनाया जा रहा है...');
+  try {
+    const r = await sb.auth.signUp({email, password});
+    if (r.error) throw r.error;
+    if (!r.data.session) {
+      cloudMsg('अकाउंट बन गया। ईमेल में verification link खोलें, फिर दुकान का नाम भरकर लॉगिन करें।', 'ok');
+      return;
+    }
+    currentUser = r.data.user;
+    setAuthUI();
+    await ensureShop(shop);
+    await syncCloud();
+    await refreshSaasStatus();
+    cloudMsg('अकाउंट और दुकान तैयार। क्लाउड सिंक सफल।', 'ok');
+  } catch (err) {
+    cloudMsg('अकाउंट/दुकान सेटअप में समस्या: ' + formatCloudError(err), 'err');
+  }
+});
+
+document.getElementById('syncBtn').addEventListener('click', async () => {
+  try {
+    await syncCloud();
+  } catch (err) {
+    cloudMsg('सिंक नहीं हुआ: ' + formatCloudError(err), 'err');
+    document.getElementById('sqlHelpBox').open = true;
+  }
+});
+
+document.getElementById('pullBtn').addEventListener('click', async () => {
+  try {
+    cloudMsg('क्लाउड से ताज़ा डेटा लोड किया जा रहा है...');
+    const res = await loadCloud({ forceOverwrite: true });
+    cloudState('क्लाउड लोड सफल', 'good');
+    cloudMsg(`क्लाउड से डेटा लोड हो गया (${res.count} रिकॉर्ड)।`, 'ok');
+  } catch (err) {
+    cloudState('लोड एरर', 'err');
+    cloudMsg('क्लाउड डेटा नहीं मिल सका: ' + formatCloudError(err), 'err');
+    document.getElementById('sqlHelpBox').open = true;
+  }
+});
+
+document.getElementById('diagBtn').addEventListener('click', async () => {
+  try {
+    await ensureActiveUser();
+    cloudMsg('सभी क्लाउड टेबल्स की जाँच हो रही है...');
+    const tables = ['ba_shops', 'ba_products', 'ba_customers', 'ba_orders'];
+    const results = [];
+    let hasErr = false;
+    for (const t of tables) {
+      const r = await sb.from(t).select('id', { count: 'exact', head: true });
+      if (r.error) {
+        hasErr = true;
+        results.push(`❌ ${t}: ${r.error.message}`);
+      } else {
+        results.push(`✅ ${t}: OK (${r.count ?? 0})`);
+      }
+    }
+    cloudMsg('जाँच परिणाम — ' + results.join(' | '), hasErr ? 'err' : 'ok');
+    if (hasErr) document.getElementById('sqlHelpBox').open = true;
+  } catch (err) {
+    cloudMsg('जाँच विफल: ' + formatCloudError(err), 'err');
+  }
+});
+
+function getLocalTrialEnd() {
+  let start = Number(localStorage.getItem(LOCAL_TRIAL_KEY) || 0);
+  if (!start || !Number.isFinite(start)) {
+    start = Date.now();
+    localStorage.setItem(LOCAL_TRIAL_KEY, String(start));
+  }
+  return new Date(start + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+}
+
+function openPaywall(forceLock = false) {
+  const modal = document.getElementById('paywallModal');
+  const closeBtn = document.getElementById('closePaywallBtn');
+  const titleEl = document.getElementById('paywallTitle');
+  const upiText = document.getElementById('upiIdText');
+  const shopHint = document.getElementById('shopIdHint');
+  const upiLink = document.getElementById('upiPayLink');
+  const waLink = document.getElementById('waPayLink');
+
+  upiText.textContent = ADMIN_UPI_ID;
+  const shopName = db.settings.shop || (currentShop && currentShop.shop_name) || 'मेरी दुकान';
+  const userEmail = (currentUser && currentUser.email) || 'ऑफलाइन यूजर';
+  const shopId = (currentShop && currentShop.id) || 'LOCAL';
+  shopHint.textContent = `दुकान: ${shopName} • ईमेल: ${userEmail}`;
+
+  const upiUrl = `upi://pay?pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('BHARAT AI')}&am=${MONTHLY_FEE}&cu=INR&tn=${encodeURIComponent('BHARAT AI Monthly Plan - ' + shopName)}`;
+  upiLink.href = upiUrl;
+
+  const waMsg = `नमस्ते, मैंने BHARAT AI का ₹${MONTHLY_FEE}/महीना प्लान भुगतान किया है। कृपया मेरी सदस्यता सक्रिय करें।\nदुकान: ${shopName}\nईमेल: ${userEmail}\nShop ID: ${shopId}`;
+  waLink.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+
+  titleEl.textContent = forceLock ? '🔒 5 दिन का फ्री ट्रायल समाप्त' : '⭐ BHARAT AI मासिक प्लान (₹50/महीना)';
+  closeBtn.classList.toggle('hidden', !!forceLock);
+  modal.classList.remove('hidden');
+}
+
+function applySubscriptionUI({ planLabel, statusText, bannerText, bannerKind, expired }) {
+  subscriptionExpired = !!expired;
+  const nameEl = document.getElementById('saasPlanName');
+  const statusEl = document.getElementById('saasPlanStatus');
+  const banner = document.getElementById('subBanner');
+  const bannerTxt = document.getElementById('subBannerText');
+
+  if (nameEl) nameEl.textContent = planLabel;
+  if (statusEl) statusEl.textContent = statusText;
+  if (banner) banner.className = 'sub-banner' + (bannerKind ? ' ' + bannerKind : '');
+  if (bannerTxt) bannerTxt.textContent = bannerText;
+
+  if (subscriptionExpired) {
+    openPaywall(true);
+  } else {
+    document.getElementById('paywallModal').classList.add('hidden');
+  }
+}
+
+async function refreshSaasStatus() {
+  const now = Date.now();
+
+  // Offline / Local mode: enforce 5-day local trial
+  if (!sb || !currentUser || !currentShop) {
+    const end = getLocalTrialEnd();
+    const diffMs = end.getTime() - now;
+    const daysLeft = Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+    if (diffMs > 0) {
+      applySubscriptionUI({
+        planLabel: '5-दिन फ्री ट्रायल (ऑफलाइन)',
+        statusText: `ट्रायल सक्रिय • ${daysLeft} दिन बाकी (समाप्ति: ${end.toLocaleDateString('hi-IN')}) • इसके बाद ₹${MONTHLY_FEE}/महीना`,
+        bannerText: `🎁 5 दिन फ्री ट्रायल: ${daysLeft} दिन बाकी • इसके बाद ₹${MONTHLY_FEE}/महीना`,
+        bannerKind: 'warn',
+        expired: false
+      });
+    } else {
+      applySubscriptionUI({
+        planLabel: 'ट्रायल समाप्त (₹50/महीना आवश्यक)',
+        statusText: `आपका 5 दिन का फ्री ट्रायल समाप्त हो चुका है। जारी रखने के लिए ₹${MONTHLY_FEE}/महीना प्लान लें।`,
+        bannerText: `🔒 5 दिन का फ्री ट्रायल समाप्त! जारी रखने के लिए ₹${MONTHLY_FEE}/महीना प्लान लें।`,
+        bannerKind: 'expired',
+        expired: true
+      });
+    }
+    return;
+  }
+
+  // Cloud mode: check or create 5-day trial in ba_subscriptions
+  try {
+    let r = await sb.from('ba_subscriptions')
+      .select('plan,status,monthly_price,trial_ends_at,current_period_end')
+      .eq('shop_id', currentShop.id)
+      .maybeSingle();
+    if (r.error) throw r.error;
+
+    let sub = r.data;
+    if (!sub) {
+      const trialEndIso = new Date(now + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+      const ins = await sb.from('ba_subscriptions').insert({
+        shop_id: currentShop.id,
+        plan: 'trial',
+        status: 'trialing',
+        monthly_price: MONTHLY_FEE,
+        trial_ends_at: trialEndIso
+      }).select().single();
+      if (ins.error) throw ins.error;
+      sub = ins.data;
+    }
+
+    const activePaidEnd = sub.current_period_end ? new Date(sub.current_period_end) : null;
+    const trialEnd = sub.trial_ends_at ? new Date(sub.trial_ends_at) : getLocalTrialEnd();
+
+    if (sub.status === 'active' && (!activePaidEnd || activePaidEnd.getTime() > now)) {
+      const validStr = activePaidEnd ? activePaidEnd.toLocaleDateString('hi-IN') : 'सक्रिय';
+      applySubscriptionUI({
+        planLabel: `PRO मासिक प्लान (₹${sub.monthly_price || MONTHLY_FEE}/महीना)`,
+        statusText: `स्थिति: सक्रिय ✅ • वैधता: ${validStr}`,
+        bannerText: `✅ BHARAT AI Pro सक्रिय (₹${sub.monthly_price || MONTHLY_FEE}/महीना) • वैधता: ${validStr}`,
+        bannerKind: '',
+        expired: false
+      });
+      return;
+    }
+
+    const diffMs = trialEnd.getTime() - now;
+    const daysLeft = Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+    if (diffMs > 0) {
+      applySubscriptionUI({
+        planLabel: '5-दिन फ्री ट्रायल',
+        statusText: `ट्रायल सक्रिय • ${daysLeft} दिन बाकी (समाप्ति: ${trialEnd.toLocaleDateString('hi-IN')}) • इसके बाद ₹${MONTHLY_FEE}/महीना`,
+        bannerText: `🎁 5 दिन फ्री ट्रायल: ${daysLeft} दिन बाकी • इसके बाद ₹${MONTHLY_FEE}/महीना`,
+        bannerKind: 'warn',
+        expired: false
+      });
+    } else {
+      applySubscriptionUI({
+        planLabel: 'सदस्यता समाप्त (₹50/महीना)',
+        statusText: `5 दिन का फ्री ट्रायल समाप्त हो गया है। ₹${MONTHLY_FEE}/महीना भुगतान करके फिर से शुरू करें।`,
+        bannerText: `🔒 फ्री ट्रायल समाप्त! जारी रखने के लिए ₹${MONTHLY_FEE}/महीना प्लान सक्रिय करें।`,
+        bannerKind: 'expired',
+        expired: true
+      });
+    }
+  } catch (err) {
+    // Fallback to local 5-day trial if ba_subscriptions table isn't created yet
+    const end = getLocalTrialEnd();
+    const diffMs = end.getTime() - now;
+    const daysLeft = Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+    applySubscriptionUI({
+      planLabel: diffMs > 0 ? '5-दिन फ्री ट्रायल' : 'ट्रायल समाप्त (₹50/महीना)',
+      statusText: diffMs > 0
+        ? `ट्रायल सक्रिय • ${daysLeft} दिन बाकी (क्लाउड सदस्यता टेबल के लिए SQL Run करें)`
+        : `5 दिन का फ्री ट्रायल समाप्त। जारी रखने के लिए ₹${MONTHLY_FEE}/महीना प्लान लें।`,
+      bannerText: diffMs > 0
+        ? `🎁 5 दिन फ्री ट्रायल: ${daysLeft} दिन बाकी • इसके बाद ₹${MONTHLY_FEE}/महीना`
+        : `🔒 फ्री ट्रायल समाप्त! जारी रखने के लिए ₹${MONTHLY_FEE}/महीना प्लान लें।`,
+      bannerKind: diffMs > 0 ? 'warn' : 'expired',
+      expired: diffMs <= 0
+    });
+  }
+}
+
+document.getElementById('openPaywallBtn').addEventListener('click', () => openPaywall(subscriptionExpired));
+document.getElementById('upgradePlanBtn').addEventListener('click', () => openPaywall(subscriptionExpired));
+document.getElementById('closePaywallBtn').addEventListener('click', () => {
+  if (!subscriptionExpired) document.getElementById('paywallModal').classList.add('hidden');
+});
+document.getElementById('checkSubModalBtn').addEventListener('click', async () => {
+  await refreshSaasStatus();
+  if (!subscriptionExpired) alert('आपकी सदस्यता सक्रिय है! धन्यवाद।');
+  else alert('अभी भुगतान सक्रिय नहीं दिख रहा। कृपया WhatsApp पर स्क्रीनशॉट भेजें।');
+});
+
+document.getElementById('refreshSaasBtn').addEventListener('click', refreshSaasStatus);
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (sb) await sb.auth.signOut();
+  currentUser = null;
+  currentShop = null;
+  setAuthUI();
+  cloudMsg('लॉगआउट हो गया। स्थानीय डेटा इसी डिवाइस पर सुरक्षित है।');
+  refreshSaasStatus();
+});
+
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsArg = v => esc(JSON.stringify(String(v ?? '')));
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+
+let cloudSaveTimer = null;
+function save() {
+  if (subscriptionExpired) { openPaywall(true); return; }
+  try {
+    ensureUniqueLocalIds();
+    localStorage.setItem(KEY, JSON.stringify(db));
+    render();
+    if (sb && currentUser) {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(async () => {
+        try {
+          await syncCloud();
+        } catch (e) {
+          cloudMsg('डिवाइस में सेव है, लेकिन ऑटो-सिंक नहीं हुआ: ' + formatCloudError(e), 'err');
+        }
+      }, 900);
+    }
+  } catch (e) {
+    alert('डिवाइस में जगह कम है। बैकअप लेकर कुछ रिकॉर्ड हटाएँ।');
+  }
+}
+
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === id));
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === id));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+function normalizePhone(p) { return String(p || '').replace(/\D/g, ''); }
+function findCustomer(phone, name) {
+  const p = normalizePhone(phone);
+  return db.customers.find(c => (p && normalizePhone(c.phone) === p) || (!p && c.name.toLowerCase() === String(name || '').toLowerCase()));
+}
+
+document.getElementById('orderForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const id = f.get('id');
+  const qty = Number(f.get('qty'));
+  const amount = Number(f.get('amount'));
+  const paid = Number(f.get('paid') || 0);
+  const customer = String(f.get('customer') || '').trim();
+  const product = String(f.get('product') || '').trim();
+
+  if (!customer || !product || !Number.isFinite(qty) || qty < 1 || !Number.isFinite(amount) || amount < 0 || !Number.isFinite(paid) || paid < 0 || paid > amount) {
+    alert('ग्राहक, सामान, मात्रा और रकम सही भरें। जमा रकम कुल रकम से अधिक नहीं हो सकती।');
+    return;
+  }
+
+  const old = id ? db.orders.find(o => String(o.id) === String(id)) : null;
+  const shouldDeduct = (f.get('deductStock') === 'on' || !!(old && old.stockDeducted)) && f.get('status') !== 'रद्द';
+
+  let oldStock = null;
+  if (old && old.stockDeducted) {
+    oldStock = db.stock.find(x => x.name.toLowerCase() === String(old.product).toLowerCase());
+    if (oldStock) oldStock.qty += Number(old.qty || 0);
+  }
+  let newStock = null;
+  if (shouldDeduct) {
+    newStock = db.stock.find(x => x.name.toLowerCase() === product.toLowerCase());
+    if (newStock) {
+      if (newStock.qty < qty) {
+        if (oldStock) oldStock.qty -= Number(old.qty || 0);
+        alert('स्टॉक में इतनी मात्रा उपलब्ध नहीं है। पुराना ऑर्डर जस का तस रखा गया है।');
+        return;
+      }
+      newStock.qty -= qty;
+    }
+  }
+
+  const newId = old ? old.id : Date.now();
+  const obj = {
+    id: newId,
+    _cloud_id: old ? old._cloud_id : String(newId),
+    customer,
+    phone: String(f.get('phone') || '').trim(),
+    product,
+    qty,
+    amount,
+    paid,
+    status: f.get('status'),
+    date: f.get('date') || today(),
+    stockDeducted: !!(shouldDeduct && newStock)
+  };
+
+  if (old) db.orders[db.orders.findIndex(o => String(o.id) === String(old.id))] = obj;
+  else db.orders.unshift(obj);
+
+  if (!findCustomer(obj.phone, obj.customer)) {
+    db.customers.push({_cloud_id: genId('customer'), name: obj.customer, phone: obj.phone, address: ''});
+  }
+  resetOrderForm();
+  save();
+  alert(old ? 'ऑर्डर अपडेट हो गया।' : 'ऑर्डर सेव हो गया।');
+});
+
+document.getElementById('customerForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const phone = String(f.get('phone') || '').trim();
+  const name = String(f.get('name') || '').trim();
+  if (phone && !/^[0-9+()\-\s]{7,18}$/.test(phone)) { alert('मोबाइल नंबर सही भरें।'); return; }
+  if (findCustomer(phone, name)) { alert('यह ग्राहक पहले से मौजूद है।'); return; }
+  db.customers.push({_cloud_id: genId('customer'), name, phone, address: String(f.get('address') || '').trim()});
+  e.target.reset();
+  save();
+  alert('ग्राहक सेव हो गया।');
+});
+
+document.getElementById('stockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = String(f.get('name') || '').trim();
+  const qty = Number(f.get('qty'));
+  const price = Number(f.get('price') || 0);
+  const costPrice = Number(f.get('costPrice') || 0);
+  const low = Number(f.get('low') || 3);
+  if (!name || !Number.isFinite(qty) || qty < 0 || !Number.isFinite(price) || price < 0 || !Number.isFinite(costPrice) || costPrice < 0 || !Number.isFinite(low) || low < 0) {
+    alert('सामान, मात्रा, कीमत और कम-स्टॉक सीमा सही भरें।');
+    return;
+  }
+  const s = db.stock.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (s) { s.qty += qty; s.price = price; s.costPrice = costPrice; s.low = low; }
+  else db.stock.push({_cloud_id: genId('product'), name, qty, price, costPrice, low});
+  e.target.reset();
+  save();
+  alert('स्टॉक सेव हो गया।');
+});
+
+document.getElementById('settingsForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  db.settings = {
+    shop: String(f.get('shop') || '').trim(),
+    owner: String(f.get('owner') || '').trim(),
+    phone: String(f.get('phone') || '').trim(),
+    address: String(f.get('address') || '').trim()
+  };
+  save();
+  alert('दुकान की जानकारी सेव हो गई।');
+});
+
+function orderCard(o) {
+  const due = Math.max(0, Number(o.amount) - Number(o.paid || 0));
+  const phone = normalizePhone(o.phone);
+  const wa = phone ? `<a target="_blank" rel="noopener" href="https://wa.me/${phone.length === 10 ? '91' : ''}${phone}?text=${encodeURIComponent('नमस्ते ' + o.customer + ', आपका ' + o.product + ' का ऑर्डर ' + o.status + ' है। कुल रकम ' + money(o.amount) + ' और बकाया ' + money(due) + ' है।')}">WhatsApp संदेश</a>` : '';
+  const idArg = jsArg(o.id);
+  return `<div class="item">
+    <div class="row"><strong>${esc(o.customer)}</strong><span class="pill ${o.status === 'डिलीवर' ? 'good' : o.status === 'रद्द' ? 'warn' : ''}">${esc(o.status)}</span></div>
+    <div>${esc(o.product)} × ${o.qty} • <b>${money(o.amount)}</b></div>
+    <div class="muted">तारीख: ${esc(o.date)} ${o.phone ? ' • ' + esc(o.phone) : ''}</div>
+    <div class="muted">जमा: ${money(o.paid)} • बकाया: ${money(due)}</div>
+    <div class="actions">
+      ${wa}
+      <button class="small" type="button" onclick="editOrder(${idArg})">एडिट</button>
+      <button class="small" type="button" onclick="cycleStatus(${idArg})">स्थिति बदलें</button>
+      <button class="small success" type="button" onclick="collectPayment(${idArg})">जमा लें</button>
+      <button class="small" type="button" onclick="printBill(${idArg})">बिल / प्रिंट</button>
+      <button class="small danger" type="button" onclick="deleteOrder(${idArg})">हटाएँ</button>
+    </div>
+  </div>`;
+}
+
+function editOrder(id) {
+  const o = db.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const f = document.getElementById('orderForm');
+  for (const k of ['id','customer','phone','product','qty','amount','paid','status','date']) f.elements[k].value = o[k] ?? '';
+  f.elements.deductStock.checked = !!o.stockDeducted;
+  document.getElementById('orderFormTitle').textContent = 'ऑर्डर एडिट करें';
+  showTab('orders');
+  window.scrollTo(0, 0);
+}
+
+
+function requestStockAlerts() {
+  const status = document.getElementById('automationStatus');
+  if (!('Notification' in window)) { if(status) status.textContent='इस ब्राउज़र में नोटिफिकेशन उपलब्ध नहीं हैं।'; return; }
+  Notification.requestPermission().then(permission => {
+    if(status) status.textContent = permission === 'granted' ? 'कम-स्टॉक नोटिफिकेशन की अनुमति मिल गई।' : 'नोटिफिकेशन अनुमति नहीं मिली।';
+    if(permission === 'granted') notifyLowStock();
+  });
+}
+function notifyLowStock() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const low = db.stock.filter(s => Number(s.qty) <= Number(s.low ?? 3));
+  if(low.length) new Notification('BHARAT AI: कम स्टॉक अलर्ट', {body: low.slice(0,5).map(s => `${s.name}: ${s.qty} बाकी`).join(' • ')});
+}
+function sendDailySummary() {
+  const phone = normalizePhone(db.settings.phone || '');
+  if(!phone) { alert('पहले सेटिंग में दुकान का WhatsApp नंबर सेव करें।'); showTab('settings'); return; }
+  const valid = db.orders.filter(o => o.status !== 'रद्द');
+  const sales = valid.reduce((n,o)=>n+Number(o.amount||0),0);
+  const paid = valid.reduce((n,o)=>n+Number(o.paid||0),0);
+  const low = db.stock.filter(s=>Number(s.qty)<=Number(s.low??3));
+  const msg = `BHARAT AI दैनिक सारांश — ${db.settings.shop || 'मेरी दुकान'}\nऑर्डर: ${valid.length}\nकुल बिक्री: ${money(sales)}\nजमा: ${money(paid)}\nबकाया: ${money(Math.max(0,sales-paid))}\nकम स्टॉक: ${low.length}`;
+  window.open(`https://wa.me/${phone.length===10?'91':''}${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+
+function resetOrderForm() {
+  const f = document.getElementById('orderForm');
+  f.reset();
+  f.elements.id.value = '';
+  f.elements.date.value = today();
+  f.elements.deductStock.checked = true;
+  document.getElementById('orderFormTitle').textContent = 'नया ऑर्डर दर्ज करें';
+}
+
+function collectPayment(id) {
+  const o = db.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const due = Math.max(0, Number(o.amount || 0) - Number(o.paid || 0));
+  if (!due) { alert('इस ऑर्डर का पूरा भुगतान हो चुका है।'); return; }
+  const raw = prompt('कितनी रकम जमा हुई? अभी बकाया: ' + money(due));
+  if (raw === null) return;
+  const amount = Number(String(raw).replace(/,/g, ''));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > due) {
+    alert('जमा रकम शून्य से अधिक और बकाया रकम से कम/बराबर होनी चाहिए।');
+    return;
+  }
+  o.paid = Number(o.paid || 0) + amount;
+  save();
+  alert(money(amount) + ' जमा हो गया। शेष बकाया: ' + money(Math.max(0, o.amount - o.paid)));
+}
+
+function cycleStatus(id) {
+  const o = db.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const next = validStatuses[(validStatuses.indexOf(o.status) + 1) % validStatuses.length];
+  if (next === 'रद्द' && o.stockDeducted) {
+    const st = db.stock.find(x => x.name.toLowerCase() === String(o.product).toLowerCase());
+    if (st) st.qty += Number(o.qty || 0);
+    o.stockDeducted = false;
+  }
+  o.status = next;
+  save();
+}
+
+function deleteOrder(id) {
+  const o = db.orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  if (confirm('यह ऑर्डर हटाएँ?')) {
+    if (o.stockDeducted) {
+      const st = db.stock.find(x => x.name.toLowerCase() === String(o.product).toLowerCase());
+      if (st) st.qty += Number(o.qty || 0);
+    }
+    db.orders = db.orders.filter(x => String(x.id) !== String(id));
+    save();
+  }
+}
+
+function printBill(id) {
+  const o = db.orders.find(x => String(x.id) === String(id));
+  if (!o) { alert('ऑर्डर नहीं मिला।'); return; }
+  const due = Math.max(0, Number(o.amount || 0) - Number(o.paid || 0));
+  const shop = db.settings || {};
+  const w = window.open('', '_blank', 'width=760,height=800');
+  if (!w) { alert('बिल खोलने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।'); return; }
+  w.document.open();
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BHARAT AI बिल</title>
+  <style>body{font-family:Arial,system-ui,sans-serif;color:#17243a;padding:20px}.receipt{max-width:680px;margin:auto;border:1px solid #ccd5e2;border-radius:12px;padding:22px}.top{text-align:center;border-bottom:2px dashed #9aa8ba;padding-bottom:14px}.top h1{margin:0;color:#123b72}.muted{color:#58677b;font-size:13px}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5eaf1}.total{font-size:19px;font-weight:bold}.actions{text-align:center;margin:18px}.actions button{padding:11px 18px;background:#1769aa;color:white;border:0;border-radius:8px;cursor:pointer}@media print{body{padding:0}.receipt{border:0}.actions{display:none}}</style></head><body>
+  <div class="receipt"><div class="top"><h1>${esc(shop.shop || 'BHARAT AI Shop')}</h1><div>${esc(shop.owner || '')}</div><div>${esc(shop.address || '')}</div><div>${esc(shop.phone || '')}</div><h2>बिक्री रसीद</h2></div>
+  <div class="line"><span>बिल नंबर</span><b>${esc(o.id)}</b></div><div class="line"><span>तारीख</span><b>${esc(o.date || '')}</b></div>
+  <div class="line"><span>ग्राहक</span><b>${esc(o.customer || '')}</b></div><div class="line"><span>मोबाइल</span><b>${esc(o.phone || '—')}</b></div>
+  <div class="line"><span>सामान</span><b>${esc(o.product || '')}</b></div><div class="line"><span>मात्रा</span><b>${Number(o.qty || 0)}</b></div>
+  <div class="line"><span>स्थिति</span><b>${esc(o.status || '')}</b></div><div class="line"><span>कुल रकम</span><b>${money(o.amount)}</b></div>
+  <div class="line"><span>जमा रकम</span><b>${money(o.paid)}</b></div><div class="line total"><span>बाकी रकम</span><b>${money(due)}</b></div>
+  <p class="muted" style="text-align:center;margin-top:24px">धन्यवाद! फिर से सेवा का अवसर दें।</p></div>
+  <div class="actions"><button onclick="window.print()">बिल प्रिंट / PDF सेव करें</button></div></body></html>`);
+  w.document.close();
+}
+
+function setReportRange(mode) {
+  const from = document.getElementById('reportFrom'), to = document.getElementById('reportTo');
+  if (mode === 'today') { from.value = today(); to.value = today(); }
+  else if (mode === 'month') {
+    const d = new Date();
+    from.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
+    to.value = today();
+  } else { from.value = ''; to.value = ''; }
+  render();
+}
+
+function getReportOrders() {
+  const from = document.getElementById('reportFrom')?.value || '';
+  const to = document.getElementById('reportTo')?.value || '';
+  if (from && to && from > to) return {orders:[], from, to, invalid:true};
+  return {
+    orders: db.orders.filter(o => o.status !== 'रद्द' && (!from || String(o.date || '') >= from) && (!to || String(o.date || '') <= to)),
+    from, to, invalid:false
+  };
+}
+
+function exportSalesReport() {
+  const r = getReportOrders();
+  if (r.invalid) { alert('शुरू तारीख अंतिम तारीख से आगे नहीं हो सकती।'); return; }
+  const rows = [['तारीख','ऑर्डर आईडी','ग्राहक','मोबाइल','सामान','मात्रा','कुल रकम','जमा','बकाया','स्थिति'],
+    ...r.orders.map(o => [o.date, o.id, o.customer, o.phone, o.product, o.qty, o.amount, o.paid || 0, Math.max(0, Number(o.amount || 0) - Number(o.paid || 0)), o.status])];
+  const csv = '\uFEFF' + rows.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'bharat-ai-sales-report.csv');
+}
+
+function render() {
+  const valid = db.orders.filter(o => o.status !== 'रद्द');
+  const sales = valid.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const paid = valid.reduce((a, o) => a + Number(o.paid || 0), 0);
+  const due = Math.max(0, sales - paid);
+
+  document.getElementById('mOrders').textContent = db.orders.length;
+  document.getElementById('mSales').textContent = money(sales);
+  document.getElementById('mDue').textContent = money(due);
+  document.getElementById('mCustomers').textContent = db.customers.length;
+
+  document.getElementById('recentOrders').innerHTML = db.orders.length
+    ? db.orders.slice(0, 4).map(orderCard).join('')
+    : '<div class="empty">अभी कोई ऑर्डर नहीं है।</div>';
+
+  const q = (document.getElementById('orderSearch')?.value || '').toLowerCase();
+  const st = document.getElementById('statusFilter')?.value || '';
+  const dt = document.getElementById('dateFilter')?.value || '';
+  const filtered = db.orders.filter(o =>
+    (!q || [o.customer, o.phone, o.product].some(v => String(v || '').toLowerCase().includes(q))) &&
+    (!st || o.status === st) &&
+    (!dt || o.date === dt)
+  );
+  document.getElementById('orderList').innerHTML = filtered.length
+    ? filtered.map(orderCard).join('')
+    : '<div class="empty">इस खोज में ऑर्डर नहीं मिला।</div>';
+  document.getElementById('orderCount').textContent = filtered.length + ' ऑर्डर';
+
+  const cq = (document.getElementById('customerSearch')?.value || '').toLowerCase();
+  const cs = db.customers.filter(c => [c.name, c.phone, c.address].some(v => String(v || '').toLowerCase().includes(cq)));
+  document.getElementById('customerList').innerHTML = cs.length
+    ? cs.map(c => {
+        const co = db.orders.filter(o => (c.phone && normalizePhone(o.phone) === normalizePhone(c.phone)) || (!c.phone && String(o.customer || '').toLowerCase() === String(c.name || '').toLowerCase()));
+        const validCo = co.filter(o => o.status !== 'रद्द');
+        const spend = validCo.reduce((n,o) => n + Number(o.paid || 0), 0);
+        const due = validCo.reduce((n,o) => n + Math.max(0, Number(o.amount || 0) - Number(o.paid || 0)), 0);
+        const points = Math.floor(spend / 100);
+        const phone = normalizePhone(c.phone);
+        const follow = phone && due > 0 ? `<a target="_blank" rel="noopener" href="https://wa.me/${phone.length===10?'91':''}${phone}?text=${encodeURIComponent('नमस्ते '+c.name+' जी, आपकी दुकान के खाते में '+money(due)+' बकाया है। सुविधा होने पर भुगतान कर दें। धन्यवाद!')}">बकाया रिमाइंडर WhatsApp</a>` : '';
+        return `<div class="item"><strong>${esc(c.name)}</strong><div class="muted">${esc(c.phone)} ${c.address ? ' • ' + esc(c.address) : ''}</div><div class="muted">ऑर्डर: ${co.length} • जमा खरीद: ${money(spend)} • लॉयल्टी पॉइंट: ${points} • बकाया: ${money(due)}</div><div class="actions">${follow}<button class="small danger" type="button" onclick="removeCustomer(${jsArg(c.phone || '')},${jsArg(c.name || '')})">हटाएँ</button></div></div>`;
+      }).join('')
+    : '<div class="empty">ग्राहक नहीं मिला।</div>';
+
+  const sq = (document.getElementById('stockSearch')?.value || '').toLowerCase();
+  const ss = db.stock.filter(s => s.name.toLowerCase().includes(sq));
+  document.getElementById('stockList').innerHTML = ss.length
+    ? ss.map(s => `<div class="item"><div class="row"><strong>${esc(s.name)}</strong><span class="pill ${s.qty <= Number(s.low ?? 3) ? 'warn' : ''}">मात्रा: ${s.qty}</span></div><div class="muted">${money(s.price)} प्रति यूनिट • अलर्ट सीमा: ${s.low ?? 3}</div><div class="actions"><button class="small" type="button" onclick="adjustStock(${jsArg(s.name)},1)">+1</button><button class="small" type="button" onclick="adjustStock(${jsArg(s.name)},-1)">−1</button><button class="small danger" type="button" onclick="removeStock(${jsArg(s.name)})">हटाएँ</button></div></div>`).join('')
+    : '<div class="empty">स्टॉक आइटम नहीं मिला।</div>';
+
+  const low = db.stock.filter(s => s.qty <= Number(s.low ?? 3));
+  document.getElementById('lowStock').innerHTML = low.length
+    ? low.map(s => `<div class="item row"><strong>${esc(s.name)}</strong><span class="pill warn">केवल ${s.qty} बाकी</span></div>`).join('')
+    : '<div class="empty">अभी कोई कम स्टॉक चेतावनी नहीं।</div>';
+  if (low.length && 'Notification' in window && Notification.permission === 'granted') {
+    const alertKey = low.map(x => `${x.name}:${x.qty}`).sort().join('|');
+    if (alertKey !== window.__bharatLastLowStockAlert) {
+      window.__bharatLastLowStockAlert = alertKey;
+      new Notification('BHARAT AI — कम स्टॉक अलर्ट', {body: low.slice(0,6).map(x => `${x.name}: ${x.qty} बाकी`).join(' • ')});
+    }
+  }
+
+  document.getElementById('rSales').textContent = money(sales);
+  document.getElementById('rPaid').textContent = money(paid);
+  document.getElementById('rDue').textContent = money(due);
+  document.getElementById('rDelivered').textContent = db.orders.filter(o => o.status === 'डिलीवर').length;
+
+  const rr = getReportOrders();
+  const rangeSales = rr.orders.reduce((a, o) => a + Number(o.amount || 0), 0);
+  const rangePaid = rr.orders.reduce((a, o) => a + Number(o.paid || 0), 0);
+  document.getElementById('rangeSales').textContent = money(rangeSales);
+  document.getElementById('rangePaid').textContent = money(rangePaid);
+  document.getElementById('rangeDue').textContent = money(Math.max(0, rangeSales - rangePaid));
+  document.getElementById('rangeOrders').textContent = rr.orders.length;
+  const estimatedProfit = rr.orders.reduce((sum, o) => { const item = db.stock.find(s => String(s.name).toLowerCase() === String(o.product).toLowerCase()); return sum + (item && Number(item.costPrice) > 0 ? Math.max(0, Number(o.amount || 0) - Number(item.costPrice) * Number(o.qty || 0)) : 0); }, 0);
+  const profitEl = document.getElementById('rangeProfit'); if (profitEl) profitEl.textContent = money(estimatedProfit);
+  document.getElementById('reportRangeLabel').textContent = rr.invalid
+    ? 'तारीख की सीमा गलत है'
+    : (rr.from || rr.to ? `रिपोर्ट: ${rr.from || 'शुरुआत'} से ${rr.to || 'आज तक'}` : 'सभी तारीखों की रिपोर्ट');
+  document.getElementById('salesReportList').innerHTML = rr.invalid
+    ? '<div class="empty">शुरू तारीख अंतिम तारीख से आगे नहीं हो सकती।</div>'
+    : (rr.orders.length
+      ? rr.orders.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(o => `<div class="item"><div class="row"><strong>${esc(o.customer)} • ${esc(o.product)}</strong><span class="pill">${esc(o.date || '')}</span></div><div>बिक्री: <b>${money(o.amount)}</b> • जमा: ${money(o.paid)} • बकाया: ${money(Math.max(0, o.amount - o.paid))}</div></div>`).join('')
+      : '<div class="empty">इस अवधि में कोई बिक्री नहीं मिली।</div>');
+
+  document.getElementById('shopTitle').textContent = db.settings.shop || 'मेरी दुकान';
+  document.getElementById('shopDetails').textContent = [db.settings.owner, db.settings.phone, db.settings.address].filter(Boolean).join(' • ') || 'दुकान की जानकारी यहाँ दिखेगी।';
+  const sf = document.getElementById('settingsForm');
+  for (const k of ['shop','owner','phone','address']) sf.elements[k].value = db.settings[k] || '';
+}
+
+function removeCustomer(phone, name) {
+  if (confirm('ग्राहक हटाएँ?')) {
+    const i = db.customers.findIndex(c => c.phone === phone && c.name === name);
+    if (i >= 0) db.customers.splice(i, 1);
+    save();
+  }
+}
+
+function removeStock(name) {
+  if (confirm('स्टॉक आइटम हटाएँ?')) {
+    db.stock = db.stock.filter(s => s.name !== name);
+    save();
+  }
+}
+
+function adjustStock(name, delta) {
+  const s = db.stock.find(x => x.name === name);
+  if (!s) return;
+  if (s.qty + delta < 0) { alert('स्टॉक शून्य से कम नहीं हो सकता।'); return; }
+  s.qty += delta;
+  save();
+}
+
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function backupData() {
+  downloadBlob(new Blob([JSON.stringify(db, null, 2)], {type:'application/json'}), 'bharat-ai-backup.json');
+}
+
+function exportCustomersCSV() {
+  const rows = [['ग्राहक','मोबाइल','पता','ऑर्डर','जमा खरीद','बकाया','लॉयल्टी पॉइंट'], ...db.customers.map(c => {
+    const orders = db.orders.filter(o => o.status !== 'रद्द' && ((c.phone && normalizePhone(o.phone) === normalizePhone(c.phone)) || (!c.phone && String(o.customer).toLowerCase() === String(c.name).toLowerCase())));
+    const spend = orders.reduce((n,o)=>n+Number(o.paid||0),0);
+    const due = orders.reduce((n,o)=>n+Math.max(0,Number(o.amount||0)-Number(o.paid||0)),0);
+    return [c.name,c.phone,c.address,orders.length,spend,due,Math.floor(spend/100)];
+  })];
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'bharat-ai-customers.csv');
+}
+function exportStockCSV() {
+  const rows = [['सामान','मात्रा','बिक्री कीमत','खरीद लागत','कम स्टॉक सीमा'], ...db.stock.map(x=>[x.name,x.qty,x.price,x.costPrice||0,x.low??3])];
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'bharat-ai-stock.csv');
+}
+
+function exportCSV() {
+  const rows = [['ऑर्डर आईडी','ग्राहक','मोबाइल','प्रोडक्ट','मात्रा','कुल रकम','जमा','बकाया','स्थिति','तारीख'],
+    ...db.orders.map(o => [o.id, o.customer, o.phone, o.product, o.qty, o.amount, o.paid || 0, Math.max(0, o.amount - (o.paid || 0)), o.status, o.date])];
+  const csv = '\uFEFF' + rows.map(r => r.map(v => {
+    let x = String(v ?? '');
+    if (/^[=+@\-\t\r]/.test(x)) x = "'" + x;
+    return '"' + x.replace(/"/g, '""') + '"';
+  }).join(',')).join('\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'bharat-ai-orders.csv');
+}
+
+document.getElementById('restoreFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.orders) || !Array.isArray(d.customers) || !Array.isArray(d.stock) || !d.settings) throw Error('invalid');
+    if (!confirm('मौजूदा डेटा बैकअप के डेटा से बदल जाएगा। जारी रखें?')) return;
+    db = {...blank(), ...d, settings:{...blank().settings, ...d.settings}};
+    save();
+    alert('बैकअप सफलतापूर्वक वापस आ गया।');
+  } catch (err) {
+    alert('यह सही BHARAT AI बैकअप फाइल नहीं है।');
+  }
+  e.target.value = '';
+});
+
+function clearData() {
+  if (confirm('क्या आप इस डिवाइस का स्थानीय BHARAT AI डेटा मिटाना चाहते हैं? क्लाउड डेटा अलग से रहेगा। पहले बैकअप लें।')) {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('bharat_ai_shop_v1');
+    db = blank();
+    render();
+  }
+}
+
+['orderSearch','statusFilter','dateFilter','customerSearch','stockSearch','reportFrom','reportTo']
+  .forEach(id => document.getElementById(id).addEventListener('input', render));
+
+window.addEventListener('online', () => {
+  if (sb && currentUser) syncCloud().catch(e => cloudMsg('ऑनलाइन हुए, लेकिन सिंक विफल: ' + formatCloudError(e), 'err'));
+});
+window.addEventListener('offline', () => cloudMsg('इंटरनेट बंद है। रिकॉर्ड इस डिवाइस पर सेव होंगे; इंटरनेट आने पर Sync करें।'));
+
+
+// BHARAT AI AGENT: सुरक्षित लोकल कमांड + वैकल्पिक सर्वर AI कनेक्शन
+const agentHistory = [];
+function agentSay(message, kind='') {
+  const out = document.getElementById('agentOutput');
+  if (out) out.textContent = message;
+  const h = document.getElementById('agentHistory');
+  if (h) {
+    agentHistory.unshift({message, time:new Date().toLocaleTimeString('hi-IN')});
+    h.innerHTML = agentHistory.slice(0,8).map(x =>
+      `<div class="item"><b>${esc(x.message)}</b><div class="muted">${esc(x.time)}</div></div>`
+    ).join('');
+  }
+}
+function agentLocalCommand(raw) {
+  const q = String(raw || '').trim().toLowerCase();
+  if (!q) return 'पहले अपना निर्देश लिखें या बोलें।';
+  const validOrders = db.orders.filter(o => o.status !== 'रद्द');
+  const totalSales = validOrders.reduce((n,o) => n + Number(o.amount || 0), 0);
+  const totalDue = validOrders.reduce((n,o) => n + Math.max(0, Number(o.amount || 0) - Number(o.paid || 0)), 0);
+  const lowItems = db.stock.filter(x => Number(x.qty) <= Number(x.low ?? 3));
+  if (q.includes('कम स्टॉक') || q.includes('कौन सा सामान') || q.includes('स्टॉक अलर्ट')) {
+    return lowItems.length ? 'कम स्टॉक वाले सामान: ' + lowItems.map(x => `${x.name} (${x.qty} बाकी, सीमा ${x.low ?? 3})`).join('। ') : 'अभी किसी सामान का स्टॉक कम नहीं है।';
+  }
+  if (q.includes('इस महीने') || q.includes('महीने की बिक्री') || q.includes('मासिक बिक्री')) {
+    const monthKey = today().slice(0,7);
+    const monthOrders = validOrders.filter(o => String(o.date || '').slice(0,7) === monthKey);
+    const amount = monthOrders.reduce((n,o)=>n+Number(o.amount||0),0);
+    const paid = monthOrders.reduce((n,o)=>n+Number(o.paid||0),0);
+    return `इस महीने ${monthOrders.length} ऑर्डर दर्ज हैं। कुल बिक्री ${money(amount)}, जमा रकम ${money(paid)} और बाकी बकाया ${money(Math.max(0,amount-paid))} है।`;
+  }
+  if (q.includes('सबसे ज्यादा बकाया') || q.includes('बकाया ग्राहक') || q.includes('ज्यादा उधार')) {
+    const dueMap = new Map();
+    validOrders.forEach(o => {
+      const key = String(o.phone || o.customer || 'अनाम ग्राहक');
+      const name = String(o.customer || 'अनाम ग्राहक');
+      const current = dueMap.get(key) || {name, due:0};
+      current.due += Math.max(0, Number(o.amount||0)-Number(o.paid||0));
+      dueMap.set(key,current);
+    });
+    const ranked = [...dueMap.values()].filter(x=>x.due>0).sort((a,b)=>b.due-a.due).slice(0,5);
+    return ranked.length ? 'सबसे ज्यादा बकाया वाले ग्राहक: ' + ranked.map((x,i)=>`${i+1}. ${x.name} — ${money(x.due)}`).join('। ') : 'अभी किसी ग्राहक का बकाया दर्ज नहीं है।';
+  }
+  if (q.includes('खरीद सूची') || q.includes('स्मार्ट खरीद') || q.includes('दोबारा मंग') || q.includes('रीऑर्डर')) {
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+    const cutoffKey = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+    const sold = new Map();
+    validOrders.filter(o=>String(o.date||'')>=cutoffKey).forEach(o=>sold.set(String(o.product||'').toLowerCase(),(sold.get(String(o.product||'').toLowerCase())||0)+Number(o.qty||0)));
+    const suggestions = db.stock.map(item=>{
+      const sold30 = sold.get(String(item.name||'').toLowerCase())||0;
+      const target = sold30>0 ? Math.ceil((sold30/30)*14) : Number(item.low??3)+1;
+      return {name:item.name, qty:Number(item.qty||0), target, buy:Math.max(0,target-Number(item.qty||0)), sold30};
+    }).filter(x=>x.buy>0).sort((a,b)=>b.buy-a.buy);
+    return suggestions.length ? 'अगले लगभग 14 दिनों के लिए अनुमानित खरीद सूची (पिछले 30 दिन की बिक्री और उपलब्ध स्टॉक पर आधारित): ' + suggestions.map(x=>`${x.name}: अभी ${x.qty}, अनुमानित जरूरत ${x.target}, खरीद सुझाव ${x.buy} यूनिट`).join('। ') + '। यह अनुमान है; ऑर्डर देने से पहले वास्तविक मांग जाँचें।' : 'दर्ज बिक्री और स्टॉक के आधार पर अभी कोई खरीद सुझाव नहीं है।';
+  }
+  if (q.includes('कुल बिक्री') || q.includes('आज की बिक्री') || q.includes('कितनी बिक्री')) {
+    const todayKey = today();
+    const todays = validOrders.filter(o => o.date === todayKey);
+    const amount = q.includes('आज') ? todays.reduce((n,o)=>n+Number(o.amount||0),0) : totalSales;
+    return `${q.includes('आज') ? 'आज की' : 'कुल'} बिक्री ${money(amount)} है। ऑर्डर ${q.includes('आज') ? todays.length : validOrders.length} हैं।`;
+  }
+  if (q.includes('बकाया') || q.includes('उधार')) return `कुल बकाया ${money(totalDue)} है।`;
+  if (q.includes('कितने ऑर्डर') || q.includes('कुल ऑर्डर')) return `कुल ऑर्डर ${db.orders.length} हैं, जिनमें ${validOrders.length} रद्द नहीं हैं।`;
+  if (q.includes('कितने ग्राहक') || q.includes('कुल ग्राहक')) return `कुल ग्राहक ${db.customers.length} हैं।`;
+  if (q.includes('कितना सामान') || q.includes('कुल सामान')) return `स्टॉक में ${db.stock.length} प्रकार के सामान हैं।`;
+  const stockMatch = db.stock.find(x => q.includes(String(x.name).toLowerCase()));
+  if (stockMatch) return `${stockMatch.name}: ${stockMatch.qty} यूनिट उपलब्ध। बिक्री कीमत ${money(stockMatch.price)} प्रति यूनिट है${Number(stockMatch.costPrice)>0 ? ', खरीद लागत '+money(stockMatch.costPrice)+' है' : ''}।`;
+  const customerMatch = db.customers.find(x => q.includes(String(x.name).toLowerCase()) || (x.phone && q.includes(String(x.phone))));
+  if (customerMatch) {
+    const customerOrders = db.orders.filter(o => (customerMatch.phone && o.phone === customerMatch.phone) || o.customer === customerMatch.name);
+    const due = customerOrders.reduce((n,o)=>n+Math.max(0,Number(o.amount||0)-Number(o.paid||0)),0);
+    return `${customerMatch.name} के ${customerOrders.length} ऑर्डर हैं। कुल बकाया ${money(due)} है।`;
+  }
+  if (q.includes('डिलीवरी बाकी') || q.includes('लंबित') || q.includes('pending')) {
+    const pending = validOrders.filter(o => !['डिलीवर','रद्द'].includes(o.status));
+    return `कुल ${pending.length} ऑर्डर अभी डिलीवर होने बाकी हैं। ` + pending.slice(0,8).map(o => `${o.customer}: ${o.product} (${o.status})`).join(' • ');
+  }
+  if (q.includes('मुनाफा') || q.includes('profit')) {
+    const estimated = validOrders.reduce((sum,o) => {
+      const item = db.stock.find(x => String(x.name).toLowerCase() === String(o.product).toLowerCase());
+      return sum + (item && Number(item.costPrice) > 0 ? Math.max(0, Number(o.amount || 0) - Number(item.costPrice) * Number(o.qty || 0)) : 0);
+    }, 0);
+    return `दर्ज खरीद लागत वाले सामान के आधार पर अनुमानित सकल मुनाफा ${money(estimated)} है। जिन सामानों की लागत दर्ज नहीं है, वे इसमें शामिल नहीं हैं।`;
+  }
+  if (q.includes('सबसे ज्यादा') && (q.includes('बिकने') || q.includes('बिका'))) {
+    const totals = new Map();
+    validOrders.forEach(o => totals.set(o.product, (totals.get(o.product) || 0) + Number(o.qty || 0)));
+    const top = [...totals.entries()].sort((a,b)=>b[1]-a[1])[0];
+    return top ? `${top[0]} सबसे ज्यादा बिका है: ${top[1]} यूनिट।` : 'अभी बिक्री रिकॉर्ड उपलब्ध नहीं है।';
+  }
+  if (q.includes('सारांश') || q.includes('summary')) {
+    const todayKey = today();
+    const todayOrders = validOrders.filter(o => o.date === todayKey);
+    const todayAmount = todayOrders.reduce((n,o)=>n+Number(o.amount||0),0);
+    const todayPaid = todayOrders.reduce((n,o)=>n+Number(o.paid||0),0);
+    return `आज ${todayOrders.length} ऑर्डर हुए। बिक्री ${money(todayAmount)}, जमा ${money(todayPaid)}, कम स्टॉक आइटम ${lowItems.length}, कुल ग्राहक ${db.customers.length} हैं।`;
+  }
+  if (q.includes('ग्राहक') && (q.includes('जवाब') || q.includes('मैसेज') || q.includes('message'))) {
+    return 'ग्राहक को सही जवाब देने के लिए ग्राहक संदेश सहायक में सामान और सवाल का प्रकार चुनें। कीमत और उपलब्धता केवल सेव किए गए स्टॉक से बताई जाएगी।';
+  }
+  const routes = [
+    [['डैशबोर्ड','होम','dashboard'], 'home', 'डैशबोर्ड खोल दिया।'],
+    [['ऑर्डर','order'], 'orders', 'ऑर्डर पेज खोल दिया।'],
+    [['ग्राहक','customer'], 'customers', 'ग्राहक पेज खोल दिया।'],
+    [['स्टॉक','सामान','inventory'], 'stock', 'स्टॉक पेज खोल दिया।'],
+    [['रिपोर्ट','बिक्री','sales'], 'reports', 'रिपोर्ट पेज खोल दिया।'],
+    [['सेटिंग','setting'], 'settings', 'सेटिंग पेज खोल दिया।']
+  ];
+  for (const [words, tab, msg] of routes) {
+    if (words.some(w => q.includes(w))) { showTab(tab); return msg; }
+  }
+  if (q.includes('बैकअप') && (q.includes('डाउनलोड') || q.includes('बनाओ') || q.includes('लो'))) {
+    backupData(); return 'बैकअप डाउनलोड शुरू किया गया।';
+  }
+  if (q.includes('आज') && (q.includes('रिपोर्ट') || q.includes('बिक्री'))) {
+    showTab('reports'); setReportRange('today'); render(); return 'आज की बिक्री रिपोर्ट खोल दी।';
+  }
+  if (q.includes('कुल ऑर्डर')) {
+    return `कुल ऑर्डर: ${db.orders.length}`;
+  }
+  if (q.includes('कुल ग्राहक')) {
+    return `कुल ग्राहक: ${db.customers.length}`;
+  }
+  return 'यह कमांड अभी लोकल मोड में उपलब्ध नहीं है। AI सर्वर कनेक्ट करने पर सामान्य भाषा में योजना और जवाब मिलेंगे।';
+}
+async function runAgentCommand() {
+  const box = document.getElementById('agentCommand');
+  if (!box) return;
+  const command = box.value.trim();
+  if (!command) { agentSay('कृपया काम लिखें या आवाज़ से बताएं।'); return; }
+  const status = document.getElementById('agentStatus');
+  status.textContent = 'आपके डिवाइस के रिकॉर्ड से जवाब तैयार हो रहा है…';
+  try {
+    const answer = agentLocalCommand(command);
+    agentSay(answer);
+    status.textContent = 'लोकल सहायक सक्रिय • निजी दुकान डेटा डिवाइस पर ही रहा';
+  } catch (e) {
+    status.textContent = 'जवाब तैयार नहीं हुआ';
+    agentSay('इस सवाल का जवाब अभी उपलब्ध नहीं है। कृपया बिक्री, बकाया, ग्राहक, ऑर्डर या स्टॉक से जुड़ा सवाल पूछें।');
+  }
+}
+function makeCustomerReply() {
+  const name = document.getElementById('replyCustomer').value.trim() || 'ग्राहक';
+  const product = document.getElementById('replyProduct').value.trim();
+  const topic = document.getElementById('replyTopic').value;
+  const item = db.stock.find(x => product && String(x.name).toLowerCase() === product.toLowerCase());
+  const matchingOrders = db.orders.filter(o => product && String(o.product).toLowerCase() === product.toLowerCase() && String(o.customer).toLowerCase() === name.toLowerCase());
+  let msg = '';
+  if (topic === 'price') msg = item ? `नमस्ते ${name} जी, ${item.name} की दर्ज बिक्री कीमत ${money(item.price)} प्रति यूनिट है। धन्यवाद!` : `नमस्ते ${name} जी, ${product || 'इस सामान'} की कीमत अभी हमारे रिकॉर्ड में दर्ज नहीं है। कृपया दुकान से पुष्टि कर लें।`;
+  else if (topic === 'stock') msg = item ? `नमस्ते ${name} जी, ${item.name} का उपलब्ध स्टॉक ${item.qty} यूनिट है। ${item.qty > 0 ? 'आप ऑर्डर के लिए संपर्क कर सकते हैं।' : 'फिलहाल स्टॉक उपलब्ध नहीं है।'} ` : `नमस्ते ${name} जी, ${product || 'इस सामान'} की उपलब्धता अभी रिकॉर्ड में नहीं मिली। कृपया दुकान से पुष्टि कर लें।`;
+  else if (topic === 'delivery') msg = matchingOrders.length ? `नमस्ते ${name} जी, आपके ${product} ऑर्डर की वर्तमान स्थिति: ${matchingOrders[0].status}। अधिक जानकारी के लिए दुकान से संपर्क करें।` : `नमस्ते ${name} जी, इस नाम और सामान का ऑर्डर रिकॉर्ड नहीं मिला। कृपया ऑर्डर विवरण भेजें ताकि हम जाँच सकें।`;
+  else msg = `धन्यवाद ${name} जी! BHARAT AI दुकान से जुड़ने के लिए आपका आभार। आपकी सेवा में तत्पर।`;
+  document.getElementById('customerReplyOutput').textContent = msg;
+}
+document.getElementById('makeCustomerReply')?.addEventListener('click', makeCustomerReply);
+document.getElementById('copyCustomerReply')?.addEventListener('click', async () => {
+  const msg = document.getElementById('customerReplyOutput').textContent;
+  try { await navigator.clipboard.writeText(msg); alert('संदेश कॉपी हो गया।'); }
+  catch(e) { alert('कॉपी नहीं हुआ। संदेश को दबाकर चुनें और कॉपी करें।'); }
+});
+
+document.getElementById('agentRun')?.addEventListener('click', runAgentCommand);
+document.getElementById('agentClear')?.addEventListener('click', () => {
+  document.getElementById('agentCommand').value='';
+  document.getElementById('agentOutput').textContent='आपका निर्देश यहाँ परिणाम के साथ दिखेगा।';
+});
+document.querySelectorAll('[data-agent-cmd]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('agentCommand').value=b.dataset.agentCmd;
+  runAgentCommand();
+}));
+document.getElementById('agentVoice')?.addEventListener('click', () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { agentSay('इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। Chrome में माइक्रोफोन अनुमति जाँचें।'); return; }
+  const rec = new SR(); rec.lang='hi-IN'; rec.interimResults=false; rec.maxAlternatives=1;
+  rec.onresult = e => { document.getElementById('agentCommand').value=e.results[0][0].transcript; runAgentCommand(); };
+  rec.onerror = () => agentSay('आवाज़ नहीं मिली। माइक्रोफोन अनुमति और इंटरनेट जाँचें।');
+  rec.start();
+});
+document.getElementById('agentTest')?.addEventListener('click', async () => {
+  const endpoint = document.getElementById('agentEndpoint').value.trim() || '/api/agent';
+  const status = document.getElementById('agentConnection');
+  status.textContent='जाँच जारी…';
+  try {
+    const r = await fetch(endpoint, {method:'GET'});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    status.textContent = 'कनेक्शन सफल: ' + (d.status || 'सर्वर उपलब्ध');
+  } catch(e) { status.textContent='कनेक्शन नहीं हुआ: ' + e.message; }
+});
+
+
+
+// BHARAT AI Growth Center: local, record-based business tools.
+function growthRefresh() {
+  const valid = db.orders.filter(o => o.status !== 'रद्द');
+  const todayKey = today();
+  const todays = valid.filter(o => String(o.date || '').slice(0,10) === todayKey);
+  const todaySales = todays.reduce((n,o) => n + Number(o.amount || 0), 0);
+  const dueOrders = valid.filter(o => Number(o.amount || 0) > Number(o.paid || 0));
+  const totalDue = dueOrders.reduce((n,o) => n + Math.max(0, Number(o.amount || 0)-Number(o.paid || 0)), 0);
+  const low = db.stock.filter(x => Number(x.qty || 0) <= Number(x.low ?? 3));
+  const put = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+  put('gTodaySales', money(todaySales)); put('gTodayOrders', todays.length);
+  put('gDue', money(totalDue)); put('gLowStock', low.length);
+  const tasks=[];
+  if (low.length) tasks.push(`कम स्टॉक के ${low.length} आइटम की खरीद/भरपाई जाँचें।`);
+  if (dueOrders.length) tasks.push(`${dueOrders.length} ऑर्डर पर कुल ${money(totalDue)} बकाया है; ग्राहक से पुष्टि करें।`);
+  const pending = db.orders.filter(o => ['नया','पुष्टि हुआ','तैयार'].includes(o.status));
+  if (pending.length) tasks.push(`${pending.length} ऑर्डर अभी डिलीवरी/अगली कार्रवाई की प्रतीक्षा में हैं।`);
+  if (!tasks.length) tasks.push('अभी कोई जरूरी अलर्ट नहीं। नए ऑर्डर और स्टॉक अपडेट करते रहें।');
+  document.getElementById('gActionList').innerHTML = tasks.map(t=>`<div class="item">• ${esc(t)}</div>`).join('');
+  const dueByCustomer = new Map();
+  for (const o of dueOrders) {
+    const key = normalizePhone(o.phone) || String(o.customer||'').toLowerCase();
+    if (!key) continue;
+    const old = dueByCustomer.get(key) || {name:o.customer||'ग्राहक',phone:o.phone||'',due:0,count:0};
+    old.due += Math.max(0,Number(o.amount||0)-Number(o.paid||0)); old.count++;
+    dueByCustomer.set(key,old);
+  }
+  const dueRows=[...dueByCustomer.values()].sort((a,b)=>b.due-a.due);
+  document.getElementById('gDueList').innerHTML = dueRows.length ? dueRows.map(c=>{
+    const phone=normalizePhone(c.phone); const message=`नमस्ते ${c.name} जी, हमारी दुकान के रिकॉर्ड के अनुसार आपके खाते में ${money(c.due)} बकाया है। यदि भुगतान कर चुके हैं तो कृपया इस संदेश को अनदेखा करें। धन्यवाद।`;
+    const href=phone?`https://wa.me/${phone.length===10?'91':''}${phone}?text=${encodeURIComponent(message)}`:'';
+    return `<div class="item"><strong>${esc(c.name)}</strong><div class="muted">${esc(c.phone)} • ${c.count} ऑर्डर • बकाया ${money(c.due)}</div>${href?`<div class="actions"><a target="_blank" rel="noopener" href="${href}">WhatsApp रिमाइंडर तैयार करें</a></div>`:'<div class="muted">मोबाइल नंबर उपलब्ध नहीं—पहले ग्राहक रिकॉर्ड अपडेट करें।</div>'}</div>`;
+  }).join('') : '<div class="empty">अभी कोई बकाया रिकॉर्ड नहीं है।</div>';
+  document.getElementById('gPurchaseList').innerHTML = low.length ? low.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="muted">मौजूदा मात्रा: ${Number(x.qty||0)} • अलर्ट सीमा: ${Number(x.low??3)} • बिक्री मूल्य: ${money(x.price)}</div></div>`).join('') : 'कम स्टॉक में कोई आइटम नहीं।';
+  const delivered=valid.filter(o=>o.status==='डिलीवर');
+  const average=valid.length?valid.reduce((n,o)=>n+Number(o.amount||0),0)/valid.length:0;
+  const bestProducts={}; valid.forEach(o=>{const k=o.product||'अन्य';bestProducts[k]=(bestProducts[k]||0)+Number(o.qty||1)});
+  const top=Object.entries(bestProducts).sort((a,b)=>b[1]-a[1])[0];
+  const insights=[];
+  insights.push(`कुल वैध ऑर्डर: ${valid.length} • डिलीवर: ${delivered.length} • औसत ऑर्डर मूल्य: ${money(average)}.`);
+  if(top) insights.push(`मात्रा के आधार पर सबसे अधिक ऑर्डर वाला दर्ज सामान: ${top[0]} (${top[1]} यूनिट)।`);
+  if(valid.length<5) insights.push('बेहतर बिक्री तुलना के लिए कुछ और दिनों के ऑर्डर रिकॉर्ड होने दें।');
+  document.getElementById('gInsights').innerHTML=insights.map(x=>`<div class="item">${esc(x)}</div>`).join('');
+}
+function growthExport() {
+  const rows=[['प्रकार','नाम','मोबाइल','मात्रा/ऑर्डर','रकम']];
+  db.stock.filter(x=>Number(x.qty||0)<=Number(x.low??3)).forEach(x=>rows.push(['खरीद सूची',x.name,'',x.qty,x.price]));
+  db.orders.filter(o=>o.status!=='रद्द' && Number(o.amount||0)>Number(o.paid||0)).forEach(o=>rows.push(['बकाया फॉलो-अप',o.customer,o.phone,o.id,Math.max(0,Number(o.amount||0)-Number(o.paid||0))]));
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'bharat-ai-growth-actions.csv');
+}
+function growthShareSummary() {
+  const valid=db.orders.filter(o=>o.status!=='रद्द'); const t=today();
+  const list=valid.filter(o=>String(o.date||'').slice(0,10)===t);
+  const sales=list.reduce((n,o)=>n+Number(o.amount||0),0);
+  const due=valid.reduce((n,o)=>n+Math.max(0,Number(o.amount||0)-Number(o.paid||0)),0);
+  const msg=`BHARAT AI दुकान सारांश\nआज के ऑर्डर: ${list.length}\nआज की बिक्री: ${money(sales)}\nकुल दर्ज बकाया: ${money(due)}\nस्टॉक आइटम: ${db.stock.length}\nकम स्टॉक: ${db.stock.filter(x=>Number(x.qty||0)<=Number(x.low??3)).length}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');
+}
+document.getElementById('gRefresh')?.addEventListener('click',growthRefresh);
+document.getElementById('gExportTasks')?.addEventListener('click',growthExport);
+document.getElementById('gShareSummary')?.addEventListener('click',growthShareSummary);
+const oldShowTab = showTab;
+showTab = function(id) { oldShowTab(id); if(id==='growth') growthRefresh(); };
+
+resetOrderForm();
+render();
+if ('Notification' in window && Notification.permission === 'granted') notifyLowStock();
+initCloud();
+setAuthUI();
+refreshSaasStatus();
+</script>
+</body>
+</html>
